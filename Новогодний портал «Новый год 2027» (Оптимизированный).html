@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="night" data-perf="eco">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый год 2027 — Пошаговый праздничный портал</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Темы оформления без тяжёлого blur для максимального FPS на слабых ПК */
+        :root, [data-theme="night"] {
+            --bg-main: #071521;
+            --bg-grad: linear-gradient(160deg, #0b2236 0%, #071521 55%, #040c14 100%);
+            --card-bg: rgba(14, 34, 52, 0.94);
+            --card-sub: rgba(9, 23, 36, 0.88);
+            --card-border: rgba(251, 191, 36, 0.24);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #fbbf24;
+            --accent-2: #34d399;
+            --accent-text: #0f172a;
+            --input-bg: #081826;
+            --pill-bg: rgba(251, 191, 36, 0.16);
+        }
+
+        [data-theme="fireplace"] {
+            --bg-main: #1d070b;
+            --bg-grad: linear-gradient(160deg, #3b0e15 0%, #1d070b 55%, #110306 100%);
+            --card-bg: rgba(46, 13, 19, 0.94);
+            --card-sub: rgba(30, 8, 12, 0.88);
+            --card-border: rgba(251, 146, 60, 0.28);
+            --text-main: #fff7ed;
+            --text-muted: #fdba74;
+            --accent: #f59e0b;
+            --accent-2: #fb7185;
+            --accent-text: #1c070a;
+            --input-bg: #24090e;
+            --pill-bg: rgba(245, 158, 11, 0.18);
+        }
+
+        [data-theme="winter"] {
+            --bg-main: #e0f2fe;
+            --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 55%, #dbeafe 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-sub: rgba(241, 245, 249, 0.92);
+            --card-border: rgba(2, 132, 199, 0.24);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #0284c7;
+            --accent-2: #0d9488;
+            --accent-text: #ffffff;
+            --input-bg: #f8fafc;
+            --pill-bg: rgba(2, 132, 199, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            background-image: var(--bg-grad);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .font-serif-holiday {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Оптимизированные карточки без дорогого backdrop-filter */
+        .surface-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+            border-radius: 1.15rem;
+        }
+
+        .sub-box {
+            background: var(--card-sub);
+            border: 1px solid var(--card-border);
+            border-radius: 0.9rem;
+        }
+
+        /* Режим "Стандарт" добавляет лёгкий hover-подъём (в "Эко" отключён для слабых GPU) */
+        [data-perf="standard"] .hover-lift {
+            transition: transform 0.18s ease, border-color 0.2s ease;
+            will-change: transform;
+        }
+        [data-perf="standard"] .hover-lift:hover {
+            transform: translate3d(0, -3px, 0);
+            border-color: var(--accent);
+        }
+
+        /* Кнопки и поля ввода */
+        .btn-accent {
+            background: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+            border-radius: 0.8rem;
+            transition: opacity 0.15s ease, transform 0.12s ease;
+        }
+        .btn-accent:hover {
+            opacity: 0.92;
+        }
+        .btn-accent:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            border-radius: 0.8rem;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        .theme-input {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            border-radius: 0.75rem;
+            outline: none;
+        }
+        .theme-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Лёгкая CSS/SVG гирлянда в шапке без Canvas-нагрузки */
+        .bulb-wrap {
+            transform-origin: top center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .bulb-wrap:hover, .bulb-swing {
+            animation: bulbSwing 0.9s ease-in-out;
+        }
+        @keyframes bulbSwing {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(16deg); }
+            55% { transform: rotate(-12deg); }
+            80% { transform: rotate(6deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Степпер маршрута "Путь к 2027-му" */
+        .step-pill {
+            border: 1px solid var(--card-border);
+            background: var(--card-sub);
+            border-radius: 0.9rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .step-pill.active {
+            background: var(--pill-bg);
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+        .step-pill.done .step-num {
+            background: var(--accent-2);
+            color: #062016;
+        }
+        .step-pill.active .step-num {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .step-section {
+            display: none;
+        }
+        .step-section.active {
+            display: block;
+            animation: simpleFade 0.22s ease-out;
+        }
+        @keyframes simpleFade {
+            from { opacity: 0; transform: translate3d(0, 6px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        /* Конверт Тайного Санты */
+        .wax-seal {
+            background: linear-gradient(135deg, #ef4444, #991b1b);
+            box-shadow: 0 2px 8px rgba(153, 27, 27, 0.5);
+        }
+
+        /* Скелетон */
+        .skeleton {
+            background: rgba(148, 163, 184, 0.14);
+            border-radius: 0.75rem;
+        }
+
+        /* Компактный CSS снежный шар предсказаний */
+        .css-globe {
+            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.42), rgba(56,189,248,0.18) 60%, rgba(14,116,144,0.4) 100%);
+            border: 1.5px solid rgba(255,255,255,0.45);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+        }
+        .globe-wobble {
+            animation: globeWobble 0.45s ease-in-out;
+        }
+        @keyframes globeWobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-12deg); }
+            55% { transform: rotate(10deg); }
+            80% { transform: rotate(-5deg); }
+        }
+
+        /* Аккуратный скроллбар */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-900">
+
+    <!-- Единый оптимизированный Canvas для фона (снегопад + пул частиц салюта) -->
+    <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Лёгкая интерактивная CSS/SVG гирлянда в шапке -->
+    <div class="relative z-20 w-full overflow-hidden select-none border-b border-white/5">
+        <div id="cssGarlandBar" class="max-w-7xl mx-auto px-2 flex justify-between items-start h-12 overflow-hidden"></div>
+        <div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 opacity-80">
+                <span>✨ Наведи на лампочки</span>
+                <span class="hidden sm:inline">•</span>
+                <!-- Переключатель производительности -->
+                <button id="perfToggleBtn" onclick="togglePerfMode()" class="px-2.5 py-1 rounded-full border border-current/25 font-medium flex items-center gap-1.5 hover:border-current transition" title="Переключить нагрузку на графику">
+                    <span id="perfIcon">⚡</span>
+                    <span id="perfLabel">Режим: Эко (слабый ПК)</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 3 темы оформления -->
+                <div class="flex items-center rounded-full p-0.5 border border-current/20 bg-black/20">
+                    <button onclick="setTheme('night')" data-theme-btn="night" class="theme-switcher px-2.5 py-1 rounded-full font-medium">🌃 Ночь</button>
+                    <button onclick="setTheme('fireplace')" data-theme-btn="fireplace" class="theme-switcher px-2.5 py-1 rounded-full font-medium">🔥 Камин</button>
+                    <button onclick="setTheme('winter')" data-theme-btn="winter" class="theme-switcher px-2.5 py-1 rounded-full font-medium">❄️ Зима</button>
+                </div>
+                <!-- Звук -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="px-3 py-1 rounded-full border border-current/25 bg-black/20 flex items-center gap-1.5 font-medium">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel" class="hidden sm:inline">Звук</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Главный контейнер портала -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 pt-4 pb-20">
+
+        <!-- Заголовок маршрута и сквозной степпер из 5 этапов -->
+        <header class="mb-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-1.5" style="background: var(--pill-bg); color: var(--accent);">
+                        <span>🧭 Пошаговый сценарий подготовки</span>
+                        <span>•</span>
+                        <span id="overallProgressLabel">Этап 1 из 5</span>
+                        <span id="fpsBadge" class="opacity-75 font-mono">• 60 FPS</span>
+                    </div>
+                    <h1 class="font-serif-holiday text-2xl sm:text-4xl font-bold tracking-tight">
+                        Путь к <span style="color: var(--accent);">Новому году 2027</span>
+                    </h1>
+                </div>
+                <p class="text-xs sm:text-sm opacity-80 max-w-md">
+                    Иди по порядку: настрой и отсчёт → вишлист → Тайный Санта → 200+ рецептов и кино → финальный список покупок и салют.
+                </p>
+            </div>
+
+            <!-- Интерактивный степпер-навигатор (5 этапов единой цепочки) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="stepperNav">
+                <button onclick="goToStep(1)" data-step-btn="1" class="step-pill active p-3 text-left flex items-center gap-2.5 cursor-pointer">
+                    <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] opacity-70">Старт</div>
+                        <div class="text-xs sm:text-sm font-bold truncate">⏳ Отсчёт 2027</div>
+                    </div>
+                </button>
+                <button onclick="goToStep(2)" data-step-btn="2" class="step-pill p-3 text-left flex items-center gap-2.5 cursor-pointer">
+                    <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-white/10">2</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] opacity-70">Шаг 2</div>
+                        <div class="text-xs sm:text-sm font-bold truncate">🎁 Вишлист</div>
+                    </div>
+                </button>
+                <button onclick="goToStep(3)" data-step-btn="3" class="step-pill p-3 text-left flex items-center gap-2.5 cursor-pointer">
+                    <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-white/10">3</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] opacity-70">Шаг 3</div>
+                        <div class="text-xs sm:text-sm font-bold truncate">🎅 Тайный Санта</div>
+                    </div>
+                </button>
+                <button onclick="goToStep(4)" data-step-btn="4" class="step-pill p-3 text-left flex items-center gap-2.5 cursor-pointer">
+                    <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-white/10">4</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] opacity-70">Шаг 4</div>
+                        <div class="text-xs sm:text-sm font-bold truncate">🍽️ Меню 200+</div>
+                    </div>
+                </button>
+                <button onclick="goToStep(5)" data-step-btn="5" class="step-pill col-span-2 sm:col-span-1 p-3 text-left flex items-center gap-2.5 cursor-pointer">
+                    <span class="step-num w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 bg-white/10">5</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] opacity-70">Финиш</div>
+                        <div class="text-xs sm:text-sm font-bold truncate">📋 Стол и Итог</div>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- ШАГ 1: НАСТРОЙ И ОТСЧЁТ ДО 2027 (СТАРТ ЦЕПОЧКИ)                   -->
+        <!-- ================================================================= -->
+        <section id="step-1" class="step-section active space-y-6">
+            <div class="surface-card p-6 sm:p-8 text-center space-y-5">
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="background: var(--pill-bg); color: var(--accent);">Этап 1 • Задаём новогодний ритм</span>
+                    <select id="timezoneSelect" onchange="updateCountdown()" class="theme-input px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer">
+                        <option value="local">📍 Локальный пояс (Авто)</option>
+                        <option value="5">🇰🇿 Актау / Астана / Алматы (UTC+5)</option>
+                        <option value="3">🇷🇺 Москва / Минск (UTC+3)</option>
+                        <option value="6">🇰🇬 Бишкек (UTC+6)</option>
+                        <option value="4">🇦🇪 Дубай / Тбилиси (UTC+4)</option>
+                        <option value="9">🇯🇵 Токио / Сеул (UTC+9)</option>
+                        <option value="1">🇫🇷 Париж / Берлин (UTC+1)</option>
+                        <option value="-5">🇺🇸 Нью-Йорк (UTC-5)</option>
+                    </select>
+                </div>
+
+                <h2 id="countdownTitle" class="font-serif-holiday text-2xl sm:text-4xl font-bold">
+                    До наступления 2027 года осталось
+                </h2>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-3xl mx-auto">
+                    <div class="sub-box py-4 sm:py-5 px-2">
+                        <div id="val-days" class="text-3xl sm:text-5xl font-extrabold tabular-nums" style="color: var(--accent);">00</div>
+                        <div id="lbl-days" class="mt-1.5 text-xs uppercase tracking-wider opacity-75 font-semibold">дней</div>
+                    </div>
+                    <div class="sub-box py-4 sm:py-5 px-2">
+                        <div id="val-hours" class="text-3xl sm:text-5xl font-extrabold tabular-nums" style="color: var(--accent);">00</div>
+                        <div id="lbl-hours" class="mt-1.5 text-xs uppercase tracking-wider opacity-75 font-semibold">часов</div>
+                    </div>
+                    <div class="sub-box py-4 sm:py-5 px-2">
+                        <div id="val-mins" class="text-3xl sm:text-5xl font-extrabold tabular-nums" style="color: var(--accent);">00</div>
+                        <div id="lbl-mins" class="mt-1.5 text-xs uppercase tracking-wider opacity-75 font-semibold">минут</div>
+                    </div>
+                    <div class="sub-box py-4 sm:py-5 px-2">
+                        <div id="val-secs" class="text-3xl sm:text-5xl font-extrabold tabular-nums" style="color: var(--accent);">00</div>
+                        <div id="lbl-secs" class="mt-1.5 text-xs uppercase tracking-wider opacity-75 font-semibold">секунд</div>
+                    </div>
+                </div>
+
+                <!-- Живая строка планеты и кнопки салюта -->
+                <div id="worldTickerText" class="text-xs sm:text-sm opacity-80">🌍 Планета готовится к встрече 2027 года: первыми куранты услышат острова Кирибати и Новая Зеландия!</div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                    <button onclick="toggleFireworksShow()" class="btn-accent px-5 py-2.5 text-xs sm:text-sm flex items-center gap-2">
+                        <span>🎆</span>
+                        <span id="fireworksBtnText">Тест полуночи (Салют)</span>
+                    </button>
+                    <button onclick="launchSingleFirework()" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm">✨ Залп в небо</button>
+                </div>
+                <p id="fireworksHint" class="hidden text-xs font-medium" style="color: var(--accent);">
+                    🎇 Салют запущен! Кликай в любую точку неба для ручных залпов!
+                </p>
+            </div>
+
+            <!-- Мини-снежный шар предсказаний на 2027 год -->
+            <div class="surface-card p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <button id="cssSnowGlobe" onclick="shakeCssGlobe()" class="css-globe w-14 h-14 rounded-full flex items-center justify-center text-2xl flex-shrink-0 cursor-pointer" title="Встряхнуть шар предсказаний">
+                        🔮
+                    </button>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">Мини-снежный шар • Предсказание на 2027</div>
+                        <p id="globePredictionText" class="text-xs sm:text-sm mt-1 opacity-90">
+                            Кликни по шару слева, чтобы поднять метель и получить личное предсказание перед стартом подготовки!
+                        </p>
+                    </div>
+                </div>
+                <button onclick="completeAndNext(1)" class="btn-accent px-5 py-3 text-xs sm:text-sm w-full sm:w-auto whitespace-nowrap">
+                    Шаг 1 готов! Перейти к списку желаний →
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ШАГ 2: ВИШЛИСТ 2027 (ОПРЕДЕЛЯЕМСЯ С ПОДАРКАМИ)                    -->
+        <!-- ================================================================= -->
+        <section id="step-2" class="step-section space-y-6">
+            <!-- Баннер гостевого режима (#wishlist=...) -->
+            <div id="guestWishlistBanner" class="hidden surface-card p-4 border-2 flex flex-col sm:flex-row items-center justify-between gap-3" style="border-color: var(--accent);">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">👀</span>
+                    <div>
+                        <div class="font-bold text-sm">Вы просматриваете вишлист друга!</div>
+                        <div class="text-xs opacity-80">Забронируйте подарок, чтобы друзья не купили два одинаковых.</div>
+                    </div>
+                </div>
+                <button onclick="exitGuestWishlist()" class="btn-ghost px-4 py-2 text-xs font-semibold">Вернуться к своему вишлисту</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Форма добавления желания -->
+                <div id="wishlistFormPanel" class="lg:col-span-4 surface-card p-5 sm:p-6 space-y-4 h-fit">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Этап 2 • Определяемся с подарками</div>
+                        <h2 class="font-serif-holiday text-2xl font-bold">🎁 Вишлист 2027</h2>
+                        <p class="text-xs opacity-75 mt-1">Запиши, что хочешь получить сам, и поделись списком с близкими.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold opacity-75 mb-1">Название подарка</label>
+                        <input type="text" id="wishTitle" class="theme-input w-full px-3.5 py-2 text-sm" placeholder="Например: Беспроводные наушники" onkeydown="if(event.key==='Enter') addWishItem()">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold opacity-75 mb-1">Цена</label>
+                            <input type="text" id="wishPrice" class="theme-input w-full px-3 py-2 text-sm" placeholder="12 000 ₽">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold opacity-75 mb-1">Иконка</label>
+                            <select id="wishEmoji" class="theme-input w-full px-3 py-2 text-sm cursor-pointer">
+                                <option value="🎧">🎧 Гаджеты</option>
+                                <option value="📚">📚 Книга</option>
+                                <option value="☕">☕ Уют / Дом</option>
+                                <option value="✈️">✈️ Путешествие</option>
+                                <option value="🎮">🎮 Игры</option>
+                                <option value="🧥">🧥 Одежда</option>
+                                <option value="🎨">🎨 Хобби</option>
+                                <option value="💎">💎 Мечта</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold opacity-75 mb-1">Приоритет</label>
+                        <select id="wishPriority" class="theme-input w-full px-3 py-2 text-sm cursor-pointer">
+                            <option value="dream">🔥 Мечта года</option>
+                            <option value="high">⭐ Очень хочу</option>
+                            <option value="nice">💫 Приятный сюрприз</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold opacity-75 mb-1">Ссылка на магазин (необязательно)</label>
+                        <input type="url" id="wishUrl" class="theme-input w-full px-3.5 py-2 text-sm" placeholder="https://...">
+                    </div>
+
+                    <button onclick="addWishItem()" class="btn-accent w-full py-2.5 text-sm">➕ Добавить в вишлист</button>
+                </div>
+
+                <!-- Витрина подарков -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="filterWishlist('all')" data-wfilter="all" class="wfilter-btn btn-accent px-3 py-1.5 text-xs">Все</button>
+                            <button onclick="filterWishlist('dream')" data-wfilter="dream" class="wfilter-btn btn-ghost px-3 py-1.5 text-xs">🔥 Мечта года</button>
+                            <button onclick="filterWishlist('high')" data-wfilter="high" class="wfilter-btn btn-ghost px-3 py-1.5 text-xs">⭐ Очень хочу</button>
+                            <button onclick="filterWishlist('free')" data-wfilter="free" class="wfilter-btn btn-ghost px-3 py-1.5 text-xs">🟢 Свободные</button>
+                        </div>
+                        <button onclick="shareWishlist()" class="btn-ghost px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+                            <span>🔗</span><span>Поделиться вишлистом</span>
+                        </button>
+                    </div>
+
+                    <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Переход к следующему шагу цепочки -->
+            <div class="surface-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="goToStep(1)" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm w-full sm:w-auto">← Назад к отсчёту</button>
+                <button onclick="completeAndNext(2)" class="btn-accent px-5 py-3 text-sm w-full sm:w-auto">
+                    Подарки выбраны! Запустить Тайного Санту →
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ШАГ 3: ТАЙНЫЙ САНТА (КОМПАНИЯ ПЕРЕДАЁТСЯ В КАЛЬКУЛЯТОР СТОЛА)     -->
+        <!-- ================================================================= -->
+        <section id="step-3" class="step-section space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Левая панель -->
+                <div class="lg:col-span-5 surface-card p-5 sm:p-6 space-y-4">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Этап 3 • Распределяем подарки в компании</div>
+                        <h2 class="font-serif-holiday text-2xl font-bold">🎅 Тайный Санта</h2>
+                        <p class="text-xs opacity-75 mt-1">Число участников автоматически подставится в калькулятор стола на Шаге 5!</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold opacity-75 mb-1">Бюджет подарка</label>
+                            <input type="text" id="santaBudget" value="5 000 ₸ / 1 500 ₽" class="theme-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold opacity-75 mb-1">Аватар</label>
+                            <select id="santaEmoji" class="theme-input w-full px-3 py-2 text-sm cursor-pointer">
+                                <option value="🦌">🦌 Олень</option>
+                                <option value="⛄">⛄ Снеговик</option>
+                                <option value="🦊">🦊 Лисичка</option>
+                                <option value="🐧">🐧 Пингвин</option>
+                                <option value="🐻‍❄️">🐻‍❄️ Мишка</option>
+                                <option value="🧝">🧝 Эльф</option>
+                                <option value="🐱">🐱 Котик</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <input type="text" id="santaNameInput" class="theme-input w-full px-3.5 py-2 text-sm" placeholder="Имя участника (например: Алина)" onkeydown="if(event.key==='Enter') addSantaParticipant()">
+                        <input type="text" id="santaExcludeInput" class="theme-input w-full px-3.5 py-2 text-sm" placeholder="Кому НЕ дарить (необязательно)" onkeydown="if(event.key==='Enter') addSantaParticipant()">
+                        <button onclick="addSantaParticipant()" class="btn-ghost w-full py-2 text-xs sm:text-sm font-semibold">➕ Добавить участника</button>
+                    </div>
+
+                    <div class="space-y-1.5 max-h-52 overflow-y-auto pr-1" id="santaParticipantsList"></div>
+                    <div id="santaErrorBox" class="hidden p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-xs text-red-200"></div>
+
+                    <button onclick="runSantaDraw()" class="btn-accent w-full py-3 text-sm">🎲 Провести жеребьёвку</button>
+                </div>
+
+                <!-- Правая панель: Стол с конвертами -->
+                <div class="lg:col-span-7 surface-card p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-serif-holiday text-xl font-bold">✉️ Стол с запечатанными конвертами</h3>
+                                <p class="text-xs opacity-75">Каждый нажимает на свой конверт по очереди — после закрытия ставится штамп.</p>
+                            </div>
+                            <button id="copySantaLinksBtn" onclick="copySantaLinks()" class="hidden btn-ghost px-3 py-1.5 text-xs font-semibold">
+                                🔗 Персональные ссылки
+                            </button>
+                        </div>
+
+                        <div id="santaEnvelopesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3"></div>
+                    </div>
+
+                    <div class="mt-6 pt-3 border-t border-current/10 flex items-center justify-between text-xs opacity-75">
+                        <span>🔒 Защита от подглядывания активна</span>
+                        <span id="santaBudgetDisplay">Бюджет: 5 000 ₸ / 1 500 ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Навигация цепочки -->
+            <div class="surface-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="goToStep(2)" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm w-full sm:w-auto">← Назад к вишлисту</button>
+                <button onclick="completeAndNext(3)" class="btn-accent px-5 py-3 text-sm w-full sm:w-auto">
+                    Участники готовы (<span id="santaNextCount">4</span> чел.)! Перейти к меню и 200 рецептам →
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ШАГ 4: ПРАЗДНИЧНОЕ МЕНЮ — 200+ ИНТЕРАКТИВНЫХ РЕЦЕПТОВ И КИНОЗАЛ   -->
+        <!-- ================================================================= -->
+        <section id="step-4" class="step-section space-y-5">
+            <!-- Шапка этапа -->
+            <div class="surface-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Этап 4 • Праздничный стол и кинозал</div>
+                    <h2 class="font-serif-holiday text-2xl font-bold">🍽️ Меню (<span id="recipesTotalTitle">200+</span> интерактивных рецептов) и Кино</h2>
+                    <p class="text-xs opacity-75 mt-0.5">Подбирай блюда по продуктам из холодильника, меняй порции и отправляй рецепты в список покупок на Шаг 5!</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchMediaMode('recipes')" id="modeRecipesBtn" class="btn-accent px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>🍽️</span><span>Кухня (<span id="recipesTotalBadge">200+</span>)</span>
+                    </button>
+                    <button onclick="switchMediaMode('movies')" id="modeMoviesBtn" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5">
+                        <span>🎬</span><span>Кинозал</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Интерактивный подбор по ингредиентам ("Холодильник") + поиск + категории -->
+            <div class="surface-card p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="mediaSearchInput" oninput="debouncedMediaFilter()" class="theme-input flex-1 px-3.5 py-2 text-sm" placeholder="Мгновенный поиск по названию или ингредиенту (например: мандарины, утка, креветки, сыр)...">
+                    <span id="apiSourceBadge" class="px-3 py-2 rounded-xl border border-current/20 text-xs whitespace-nowrap flex items-center">⏳ Загрузка базы...</span>
+                </div>
+
+                <!-- Блок "Холодильник / Подбор по ингредиентам" (только для рецептов) -->
+                <div id="fridgeFilterBox" class="sub-box p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold" style="color: var(--accent);">🧊 Холодильник — отметь продукты, которые есть дома (покажем % совпадения):</span>
+                        <button id="clearFridgeBtn" onclick="clearFridgeSelection()" class="hidden underline opacity-75 hover:opacity-100">Сбросить продукты</button>
+                    </div>
+                    <div id="fridgeChipsBar" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Категории рецептов / теги фильмов -->
+                <div id="mediaCategoryBar" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Интерактивная рулетка + Выбранное в меню 31 декабря -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Рулетка выбора -->
+                <div class="lg:col-span-7 surface-card p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-serif-holiday text-lg sm:text-xl font-bold">🎡 Рулетка идей на вечер</h3>
+                            <p class="text-xs opacity-75">Крутит случайную выборку из текущего фильтра со звуком трещотки.</p>
+                        </div>
+                        <button onclick="spinRoulette()" class="btn-accent px-4 py-2 text-xs sm:text-sm flex-shrink-0">🎰 Крутить</button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-5">
+                        <div class="relative flex-shrink-0">
+                            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-xl">🔻</div>
+                            <canvas id="rouletteCanvas" width="200" height="200" class="rounded-full"></canvas>
+                        </div>
+
+                        <div class="sub-box flex-1 w-full p-4 min-h-[155px] flex flex-col justify-between">
+                            <div class="text-[11px] uppercase tracking-wider opacity-65 font-semibold">Выпавший вариант:</div>
+                            <div id="winnerContent" class="my-2">
+                                <p class="text-xs sm:text-sm opacity-80">Нажми «Крутить», чтобы выбрать блюдо или фильм из активной категории.</p>
+                            </div>
+                            <div id="winnerActions" class="hidden flex flex-wrap gap-2 pt-1">
+                                <button onclick="addWinnerToMenu()" class="btn-accent px-3 py-1.5 text-xs">➕ В меню 31 декабря</button>
+                                <button onclick="openWinnerDetail()" class="btn-ghost px-3 py-1.5 text-xs">Открыть рецепт / описание</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Корзина выбранных блюд и фильмов (пробрасывается в Шаг 5) -->
+                <div class="lg:col-span-5 surface-card p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-serif-holiday text-lg sm:text-xl font-bold">🧺 Выбрано на 31 декабря</h3>
+                            <span id="selectedPlanCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--pill-bg); color: var(--accent);">0</span>
+                        </div>
+                        <p class="text-xs opacity-75 mb-3">Все ингредиенты выбранных блюд автоматически попадут в список покупок на Шаге 5.</p>
+                        <div id="step4PlanPreview" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сетка карточек с пагинацией (по 16 штук для быстрой работы DOM) -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between text-xs opacity-80">
+                    <span id="mediaShowingInfo">Показано 0 из 0</span>
+                    <span id="mediaPageInfo">Страница 1</span>
+                </div>
+
+                <div id="mediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Пагинация -->
+                <div id="mediaPagination" class="flex flex-wrap items-center justify-center gap-2 pt-2"></div>
+            </div>
+
+            <!-- Навигация цепочки -->
+            <div class="surface-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="goToStep(3)" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm w-full sm:w-auto">← Назад к Тайному Санте</button>
+                <button onclick="completeAndNext(4)" class="btn-accent px-5 py-3 text-sm w-full sm:w-auto">
+                    Меню составлено! Перейти к финальному чек-листу и закупкам →
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ШАГ 5: ФИНАЛЬНЫЙ ЧЕК-ЛИСТ, КАЛЬКУЛЯТОР СТОЛА И ПЛАН 31.12 (ФИНИШ) -->
+        <!-- ================================================================= -->
+        <section id="step-5" class="step-section space-y-6">
+            <!-- Итоговая сводка всей цепочки подготовки -->
+            <div class="surface-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1" id="finalSummaryGrid"></div>
+                <button onclick="goToStep(1); toggleFireworksShow(true);" class="btn-accent px-5 py-3 text-xs sm:text-sm whitespace-nowrap">
+                    🎆 Запустить финальный салют 2027!
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Левая колонка: Чек-лист подготовки -->
+                <div class="lg:col-span-6 surface-card p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--accent);">Этап 5 • Финальная сборка</div>
+                            <h2 class="font-serif-holiday text-2xl font-bold">📋 Чек-лист подготовки</h2>
+                            <p class="text-xs opacity-75 mt-0.5">Отмечай дела и меняй порядок стрелками ↑↓ или перетаскиванием.</p>
+                        </div>
+                        <span id="readinessBadge" class="px-3 py-1 rounded-full text-xs font-bold" style="background: var(--pill-bg); color: var(--accent);">0%</span>
+                    </div>
+
+                    <!-- Шкала готовности -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-medium">
+                            <span id="readinessStatusText">Начинаем подготовку 🎄</span>
+                            <span id="readinessCounter">0 / 0</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-black/30 overflow-hidden">
+                            <div id="readinessBar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Добавление задачи -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="newTaskCat" class="theme-input px-2.5 py-2 text-xs font-medium cursor-pointer">
+                            <option value="gifts">🎁 Подарки</option>
+                            <option value="decor">✨ Декор и уют</option>
+                            <option value="tasks">🗓️ Дела до 31.12</option>
+                        </select>
+                        <input type="text" id="newTaskText" class="theme-input flex-1 px-3 py-2 text-sm" placeholder="Новый пункт..." onkeydown="if(event.key==='Enter') addChecklistItem()">
+                        <button onclick="addChecklistItem()" class="btn-accent px-4 py-2 text-xs sm:text-sm">Добавить</button>
+                    </div>
+
+                    <div id="checklistContainer" class="space-y-3.5 max-h-[430px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Правая колонка: Калькулятор стола + Ингредиенты из Шага 4 -->
+                <div class="lg:col-span-6 surface-card p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h2 class="font-serif-holiday text-2xl font-bold">🥂 Калькулятор стола и покупок</h2>
+                                <p class="text-xs opacity-75 mt-0.5">Гости подставлены из Тайного Санты (Шаг 3), а блюда и ингредиенты — из Меню (Шаг 4).</p>
+                            </div>
+                        </div>
+
+                        <!-- Ползунок гостей -->
+                        <div class="sub-box p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Количество гостей:</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="syncGuestsFromSanta()" class="text-[11px] underline opacity-75 hover:opacity-100" title="Взять число участников из Шага 3">Из Санты (<span id="santaSyncHint">4</span>)</button>
+                                    <span class="text-lg font-extrabold px-3 py-0.5 rounded-lg" style="background: var(--pill-bg); color: var(--accent);">
+                                        <span id="guestCountVal">4</span> чел.
+                                    </span>
+                                </div>
+                            </div>
+                            <input type="range" id="guestSlider" min="1" max="30" value="4" oninput="manualGuestChange()" class="w-full accent-amber-400 cursor-pointer">
+                        </div>
+
+                        <!-- Формат застолья -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setFeastMode('light')" id="feastLightBtn" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition">
+                                🥂 Лёгкий фуршет
+                            </button>
+                            <button onclick="setFeastMode('classic')" id="feastClassicBtn" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition">
+                                🍲 Классическое застолье
+                            </button>
+                        </div>
+
+                        <!-- Базовые продукты -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="calcResultsGrid"></div>
+
+                        <!-- Блок: Выбранные блюда, ингредиенты и фильмы (из Шага 4) -->
+                        <div class="sub-box p-3.5 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">📌 План 31.12 и ингредиенты рецептов (Шаг 4)</span>
+                                <button onclick="goToStep(4)" class="text-xs underline opacity-75 hover:opacity-100">+ Изменить меню</button>
+                            </div>
+                            <div id="step5ImportedPlan" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="copyShoppingList()" class="btn-accent w-full py-3 text-sm">
+                        📋 Скопировать весь план и список покупок
+                    </button>
+                </div>
+            </div>
+
+            <!-- Навигация цепочки -->
+            <div class="surface-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="goToStep(4)" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm w-full sm:w-auto">← Назад к меню и рецептам</button>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="generateHolidayToast()" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm">🥂 Тост на 2027</button>
+                    <button onclick="goToStep(1)" class="btn-ghost px-4 py-2.5 text-xs sm:text-sm">↺ В начало маршрута</button>
+                </div>
+            </div>
+
+            <div id="toastCardBox" class="hidden surface-card p-4 text-center text-sm italic"></div>
+        </section>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- МОДАЛЬНЫЕ ОКНА                                                    -->
+    <!-- ================================================================= -->
+    <!-- Модалка Тайного Санты -->
+    <div id="santaModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+        <div class="surface-card max-w-md w-full p-6 text-center space-y-4 border-2" style="border-color: var(--accent);">
+            <div class="text-5xl" id="santaModalEmoji">🎅</div>
+            <div>
+                <div class="text-xs uppercase opacity-75">Секретный конверт для</div>
+                <h3 id="santaModalGiver" class="font-serif-holiday text-2xl font-bold mt-0.5">Имя</h3>
+            </div>
+            <div class="sub-box p-4 space-y-1.5">
+                <div class="text-xs opacity-75">Ты даришь подарок на 2027 год:</div>
+                <div id="santaModalReceiver" class="text-2xl sm:text-3xl font-extrabold py-1" style="color: var(--accent);">Получатель</div>
+                <div id="santaModalBudget" class="text-xs opacity-80">Бюджет</div>
+            </div>
+            <button onclick="closeSantaModal()" class="btn-accent w-full py-2.5 text-sm">🔒 Запечатать конверт и закрыть</button>
+        </div>
+    </div>
+
+    <!-- Интерактивная модалка рецепта / фильма (множитель порций, шаги готовки, кухонный таймер) -->
+    <div id="mediaDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+        <div class="surface-card max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div id="detailModalMeta" class="text-xs opacity-75 mb-0.5">Категория</div>
+                    <h3 id="detailModalTitle" class="font-serif-holiday text-xl sm:text-2xl font-bold">Название</h3>
+                </div>
+                <button onclick="closeMediaDetailModal()" class="btn-ghost px-3 py-1 text-sm">✕</button>
+            </div>
+            <div id="detailModalBody" class="space-y-4 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-200 opacity-0">
+        <div class="surface-card px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 border" style="border-color: var(--accent);">
+            <span id="toastIcon">✨</span>
+            <span id="toastMsg">Готово!</span>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) И УТИЛИТЫ
+           ===================================================================== */
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            playBell(freq = 880) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.56);
+            },
+
+            playCheck() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                [587.33, 880].forEach((f, i) => {
+                    const now = this.ctx.currentTime + i * 0.05;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                });
+            },
+
+            playTimerAlarm() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                [880, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+                    const now = this.ctx.currentTime + i * 0.12;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.46);
+                });
+            },
+
+            playTick() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(380, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.045);
+            },
+
+            playFirework() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.exponentialRampToValueAtTime(34, now + 0.3);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.33);
+            }
+        };
+
+        function toggleSound() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            if (SoundEngine.enabled) SoundEngine.playBell(1046.5);
+            document.getElementById('soundIcon').textContent = SoundEngine.enabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = SoundEngine.enabled ? 'Звук' : 'Тихо';
+        }
+
+        function showToast(msg, icon = '✨') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0');
+                box.classList.remove('opacity-100');
+            }, 2400);
+        }
+
+        function copyTextSafe(text, successMsg = 'Скопировано!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, '📋');
+            } catch (e) {
+                showToast('Не удалось скопировать', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =====================================================================
+           2. РЕЖИМ ПРОИЗВОДИТЕЛЬНОСТИ (ЛЁГКИЙ / СТАНДАРТ), АВТО-FPS, ТЕМЫ И ГИРЛЯНДА
+           ===================================================================== */
+        let perfMode = localStorage.getItem('ny2027_perf') || 'eco';
+        let isFastScrolling = false;
+        let scrollPauseTimer = null;
+
+        window.addEventListener('scroll', () => {
+            isFastScrolling = true;
+            clearTimeout(scrollPauseTimer);
+            scrollPauseTimer = setTimeout(() => { isFastScrolling = false; }, 140);
+        }, { passive: true });
+
+        function applyPerfMode() {
+            document.documentElement.setAttribute('data-perf', perfMode);
+            localStorage.setItem('ny2027_perf', perfMode);
+            document.getElementById('perfIcon').textContent = perfMode === 'eco' ? '⚡' : '✨';
+            document.getElementById('perfLabel').textContent = perfMode === 'eco' ? 'Режим: Лёгкий (слабый ПК)' : 'Режим: Стандарт';
+            initSnowPool();
+        }
+
+        function togglePerfMode() {
+            perfMode = perfMode === 'eco' ? 'standard' : 'eco';
+            applyPerfMode();
+            showToast(perfMode === 'eco' ? 'Включён лёгкий режим для слабых ПК' : 'Включён стандартный режим', '⚡');
+        }
+
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('ny2027_theme', themeName);
+            document.querySelectorAll('.theme-switcher').forEach(btn => {
+                if (btn.dataset.themeBtn === themeName) {
+                    btn.style.background = 'var(--accent)';
+                    btn.style.color = 'var(--accent-text)';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'inherit';
+                }
+            });
+        }
+
+        function initCssGarland() {
+            const bar = document.getElementById('cssGarlandBar');
+            const colors = ['#ff595e', '#ffca3a', '#8ac926', '#38bdf8', '#ff924c', '#c084fc'];
+            const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+            const count = window.innerWidth < 640 ? 10 : 18;
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const c = colors[i % colors.length];
+                const note = notes[i % notes.length];
+                const drop = (i % 2 === 0) ? 'mt-1' : 'mt-2.5';
+                html += `
+                    <div class="bulb-wrap ${drop} flex flex-col items-center px-1"
+                         onmouseenter="ringBulb(this, ${note})"
+                         onclick="ringBulb(this, ${note})">
+                        <div class="w-0.5 h-3 bg-slate-400/50"></div>
+                        <div class="w-2 h-1.5 bg-slate-600 rounded-t-sm"></div>
+                        <div class="w-3 h-4 rounded-full" style="background:${c}; box-shadow: 0 2px 8px ${c};"></div>
+                    </div>
+                `;
+            }
+            bar.innerHTML = html;
+        }
+
+        function ringBulb(el, note) {
+            el.classList.remove('bulb-swing');
+            void el.offsetWidth;
+            el.classList.add('bulb-swing');
+            SoundEngine.playBell(note);
+        }
+
+        /* =====================================================================
+           3. ЕДИНАЯ ЦЕПОЧКА САЙТА: НАВИГАЦИЯ ПО 5 ЭТАПАМ
+           1: Отсчёт 2027 -> 2: Вишлист -> 3: Тайный Санта -> 4: Меню 200+ -> 5: Финал
+           ===================================================================== */
+        let currentStep = parseInt(localStorage.getItem('ny2027_current_step') || '1', 10);
+        let completedSteps = JSON.parse(localStorage.getItem('ny2027_done_steps') || '[]');
+
+        function saveStepsState() {
+            localStorage.setItem('ny2027_current_step', String(currentStep));
+            localStorage.setItem('ny2027_done_steps', JSON.stringify(completedSteps));
+        }
+
+        function goToStep(stepNum) {
+            currentStep = stepNum;
+            saveStepsState();
+
+            document.querySelectorAll('.step-section').forEach(sec => {
+                sec.classList.toggle('active', sec.id === 'step-' + stepNum);
+            });
+
+            document.querySelectorAll('[data-step-btn]').forEach(btn => {
+                const s = parseInt(btn.dataset.stepBtn, 10);
+                const isDone = completedSteps.includes(s);
+                btn.classList.toggle('active', s === stepNum);
+                btn.classList.toggle('done', isDone && s !== stepNum);
+                const numEl = btn.querySelector('.step-num');
+                if (isDone && s !== stepNum) numEl.textContent = '✓';
+                else numEl.textContent = String(s);
+            });
+
+            document.getElementById('overallProgressLabel').textContent = `Этап ${stepNum} из 5`;
+
+            if (stepNum === 1) {
+                updateCountdown();
+            } else if (stepNum === 3) {
+                updateSantaCountUI();
+            } else if (stepNum === 4) {
+                drawRoulette();
+            } else if (stepNum === 5) {
+                applyAutoGuestsIfNeeded();
+                renderFinalSummary();
+                renderStep5ImportedPlan();
+                updateTableCalc();
+            }
+
+            window.scrollTo({ top: 0, behavior: perfMode === 'eco' ? 'auto' : 'smooth' });
+        }
+
+        function completeAndNext(stepNum) {
+            if (!completedSteps.includes(stepNum)) {
+                completedSteps.push(stepNum);
+            }
+            SoundEngine.playCheck();
+            goToStep(Math.min(5, stepNum + 1));
+        }
+
+        /* =====================================================================
+           4. ЕДИНЫЙ CANVAS (СНЕГОПАД + САЛЮТ + АВТО-МОНИТОР FPS)
+           ===================================================================== */
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d', { alpha: true });
+        let snowflakes = [];
+        let fwRockets = [];
+        let fwParticles = [];
+        let fireworksActive = false;
+        let fwTimer = null;
+        let lastFrameTime = 0;
+        let fpsFrames = 0;
+        let fpsLastCheck = performance.now();
+        let lowFpsStrikes = 0;
+
+        function resizeFxCanvas() {
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+
+        function initSnowPool() {
+            const count = perfMode === 'eco' ? 35 : 65;
+            snowflakes = Array.from({ length: count }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: Math.random() * 2.1 + 1,
+                vy: Math.random() * 0.85 + 0.4,
+                vx: (Math.random() - 0.5) * 0.3
+            }));
+        }
+
+        function spawnRocket(tx, ty) {
+            if (fwParticles.length > 160) return;
+            const sx = tx ? tx + (Math.random() - 0.5) * 80 : Math.random() * fxCanvas.width * 0.8 + fxCanvas.width * 0.1;
+            fwRockets.push({
+                x: sx,
+                y: fxCanvas.height,
+                tx: tx || sx,
+                ty: ty || Math.random() * (fxCanvas.height * 0.42) + 60,
+                hue: Math.floor(Math.random() * 360)
+            });
+        }
+
+        function explodeRocket(x, y, hue) {
+            SoundEngine.playFirework();
+            const maxPerBurst = perfMode === 'eco' ? 40 : 80;
+            const available = Math.max(12, 160 - fwParticles.length);
+            const count = Math.min(maxPerBurst, available);
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count;
+                const speed = Math.random() * 4.2 + 1.4;
+                fwParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    hue,
+                    alpha: 1,
+                    decay: 0.022
+                });
+            }
+        }
+
+        function launchSingleFirework() {
+            spawnRocket();
+        }
+
+        function toggleFireworksShow(forceOn = null) {
+            fireworksActive = forceOn !== null ? forceOn : !fireworksActive;
+            const btnText = document.getElementById('fireworksBtnText');
+            const hint = document.getElementById('fireworksHint');
+            if (fireworksActive) {
+                btnText.textContent = 'Остановить салют';
+                hint.classList.remove('hidden');
+                spawnRocket();
+                fwTimer = setInterval(() => {
+                    if (!document.hidden) spawnRocket();
+                }, 1150);
+            } else {
+                btnText.textContent = 'Тест полуночи (Салют)';
+                hint.classList.add('hidden');
+                clearInterval(fwTimer);
+            }
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!fireworksActive || currentStep !== 1) return;
+            if (e.target.closest('button, input, select, a')) return;
+            spawnRocket(e.clientX, e.clientY);
+        });
+
+        function renderFxLoop(now) {
+            requestAnimationFrame(renderFxLoop);
+            if (document.hidden) return;
+            if (perfMode === 'eco' && isFastScrolling && !fireworksActive) return;
+
+            const minDelta = perfMode === 'eco' ? 32 : 16;
+            if (now - lastFrameTime < minDelta) return;
+            lastFrameTime = now;
+
+            // Монитор FPS и автопереключение в Лёгкий режим при просадках на слабом ПК
+            fpsFrames++;
+            if (now - fpsLastCheck >= 1500) {
+                const currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
+                const fpsEl = document.getElementById('fpsBadge');
+                if (fpsEl) fpsEl.textContent = `• ${currentFps} FPS`;
+                if (perfMode === 'standard' && currentFps < 24) {
+                    lowFpsStrikes++;
+                    if (lowFpsStrikes >= 2) {
+                        perfMode = 'eco';
+                        applyPerfMode();
+                        showToast('Обнаружена нагрузка на ПК — включён Лёгкий режим ⚡', '⚡');
+                    }
+                } else {
+                    lowFpsStrikes = 0;
+                }
+                fpsFrames = 0;
+                fpsLastCheck = now;
+            }
+
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+            const isWinter = document.documentElement.getAttribute('data-theme') === 'winter';
+            fxCtx.fillStyle = isWinter ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.65)';
+            fxCtx.beginPath();
+            for (let i = 0; i < snowflakes.length; i++) {
+                const f = snowflakes[i];
+                f.y += f.vy;
+                f.x += f.vx;
+                if (f.y > fxCanvas.height) { f.y = -4; f.x = Math.random() * fxCanvas.width; }
+                if (f.x > fxCanvas.width) f.x = 0;
+                if (f.x < 0) f.x = fxCanvas.width;
+                fxCtx.moveTo(f.x + f.r, f.y);
+                fxCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            }
+            fxCtx.fill();
+
+            for (let i = fwRockets.length - 1; i >= 0; i--) {
+                const r = fwRockets[i];
+                r.x += (r.tx - r.x) * 0.1;
+                r.y += (r.ty - r.y) * 0.1;
+                fxCtx.fillStyle = `hsl(${r.hue}, 95%, 65%)`;
+                fxCtx.fillRect(r.x - 1.5, r.y - 1.5, 3, 3);
+                if (Math.hypot(r.tx - r.x, r.ty - r.y) < 16) {
+                    explodeRocket(r.x, r.y, r.hue);
+                    fwRockets.splice(i, 1);
+                }
+            }
+
+            for (let i = fwParticles.length - 1; i >= 0; i--) {
+                const p = fwParticles[i];
+                p.vx *= 0.95;
+                p.vy = p.vy * 0.95 + 0.08;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    fwParticles.splice(i, 1);
+                    continue;
+                }
+                fxCtx.globalAlpha = p.alpha;
+                fxCtx.fillStyle = `hsl(${p.hue}, 95%, 62%)`;
+                fxCtx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+            }
+            fxCtx.globalAlpha = 1;
+        }
+
+        /* =====================================================================
+           5. ШАГ 1: ОТСЧЁТ ДО 2027 И СНЕЖНЫЙ ШАР ПРЕДСКАЗАНИЙ
+           ===================================================================== */
+        function declension(num, words) {
+            const n = Math.abs(num) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return words[2];
+            if (n1 > 1 && n1 < 5) return words[1];
+            if (n1 === 1) return words[0];
+            return words[2];
+        }
+
+        function updateCountdown() {
+            const tz = document.getElementById('timezoneSelect').value;
+            const now = new Date();
+            const targetMs = tz === 'local'
+                ? new Date(2027, 0, 1, 0, 0, 0).getTime()
+                : Date.UTC(2027, 0, 1, 0, 0, 0) - parseFloat(tz) * 3600 * 1000;
+
+            const diff = targetMs - now.getTime();
+            const worldEl = document.getElementById('worldTickerText');
+
+            if (diff <= 0) {
+                document.getElementById('countdownTitle').textContent = '🎉 С Новым 2027 Годом! Ура! 🎉';
+                ['days', 'hours', 'mins', 'secs'].forEach(u => document.getElementById('val-' + u).textContent = '00');
+                if (worldEl) worldEl.textContent = '🌍 2027 год уже наступил в выбранном часовом поясе! Время загадывать желания!';
+                return;
+            }
+
+            const totalSec = Math.floor(diff / 1000);
+            const d = Math.floor(totalSec / 86400);
+            const h = Math.floor((totalSec % 86400) / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+
+            document.getElementById('val-days').textContent = String(d).padStart(2, '0');
+            document.getElementById('val-hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('val-mins').textContent = String(m).padStart(2, '0');
+            document.getElementById('val-secs').textContent = String(s).padStart(2, '0');
+
+            document.getElementById('lbl-days').textContent = declension(d, ['день', 'дня', 'дней']);
+            document.getElementById('lbl-hours').textContent = declension(h, ['час', 'часа', 'часов']);
+            document.getElementById('lbl-mins').textContent = declension(m, ['минута', 'минуты', 'минут']);
+            document.getElementById('lbl-secs').textContent = declension(s, ['секунда', 'секунды', 'секунд']);
+
+            // Живой статус планеты по UTC
+            const utcNow = now.getTime();
+            const ny2027Utc = Date.UTC(2027, 0, 1, 0, 0, 0);
+            if (worldEl) {
+                if (utcNow < ny2027Utc - 14 * 3600 * 1000) {
+                    worldEl.textContent = '🌍 Весь мир в предвкушении 2027-го: первыми эстафету примут Кирибати (UTC+14) и Новая Зеландия!';
+                } else if (utcNow < ny2027Utc + 12 * 3600 * 1000) {
+                    const currentOffset = Math.round((utcNow - ny2027Utc) / 3600000);
+                    worldEl.textContent = `🌍 Прямо сейчас волна 2027 года идёт по планете (уже встретили пояса UTC+${Math.max(0, -currentOffset)} и восточнее)!`;
+                } else {
+                    worldEl.textContent = '🌍 Вся планета уже перешагнула порог 2027 года!';
+                }
+            }
+        }
+
+        const predictions2027 = [
+            'Весна 2027 года подарит тебе спонтанное путешествие и отличные новости!',
+            'Идея, которую ты откладывал, принесёт крутой результат уже в начале 2027-го.',
+            'В новом году тебя ждёт неожиданная финансовая удача и полезное знакомство.',
+            '2027-й станет годом внутреннего спокойствия, баланса и исполнения давней мечты!',
+            'Лето 2027 принесёт яркий творческий прорыв и незабываемые встречи с друзьями.'
+        ];
+
+        function shakeCssGlobe() {
+            const globe = document.getElementById('cssSnowGlobe');
+            globe.classList.remove('globe-wobble');
+            void globe.offsetWidth;
+            globe.classList.add('globe-wobble');
+            SoundEngine.playBell(1318.5);
+            document.getElementById('globePredictionText').textContent =
+                predictions2027[Math.floor(Math.random() * predictions2027.length)];
+        }
+
+        /* =====================================================================
+           6. ШАГ 2: ВИШЛИСТ 2027
+           ===================================================================== */
+        let myWishlist = JSON.parse(localStorage.getItem('ny2027_wishlist') || 'null') || [
+            { id: 1, title: 'Тёплый кашемировый шарф', price: '6 500 ₽', emoji: '🧥', priority: 'dream', url: '', booked: false },
+            { id: 2, title: 'Настольная игра для компании', price: '3 200 ₽', emoji: '🎮', priority: 'high', url: '', booked: false },
+            { id: 3, title: 'Керамическая кружка ручной работы', price: '1 800 ₽', emoji: '☕', priority: 'nice', url: '', booked: false }
+        ];
+        let guestWishlist = null;
+        let currentWishFilter = 'all';
+
+        function saveWishlist() {
+            localStorage.setItem('ny2027_wishlist', JSON.stringify(myWishlist));
+        }
+
+        function addWishItem() {
+            const title = document.getElementById('wishTitle').value.trim();
+            const price = document.getElementById('wishPrice').value.trim() || 'Сюрприз';
+            const emoji = document.getElementById('wishEmoji').value;
+            const priority = document.getElementById('wishPriority').value;
+            const url = document.getElementById('wishUrl').value.trim();
+            if (!title) return showToast('Введите название подарка', '⚠️');
+
+            myWishlist.unshift({ id: Date.now(), title, price, emoji, priority, url, booked: false });
+            document.getElementById('wishTitle').value = '';
+            document.getElementById('wishPrice').value = '';
+            document.getElementById('wishUrl').value = '';
+            saveWishlist();
+            renderWishlist();
+            SoundEngine.playCheck();
+            showToast('Подарок добавлен в вишлист!', '🎁');
+        }
+
+        function toggleWishBooked(id) {
+            const list = guestWishlist || myWishlist;
+            const item = list.find(w => w.id === id);
+            if (!item) return;
+            item.booked = !item.booked;
+            if (!guestWishlist) saveWishlist();
+            renderWishlist();
+            SoundEngine.playBell(1046.5);
+        }
+
+        function deleteWishItem(id) {
+            if (guestWishlist) return;
+            myWishlist = myWishlist.filter(w => w.id !== id);
+            saveWishlist();
+            renderWishlist();
+        }
+
+        function filterWishlist(filter) {
+            currentWishFilter = filter;
+            document.querySelectorAll('.wfilter-btn').forEach(btn => {
+                btn.className = btn.dataset.wfilter === filter
+                    ? 'wfilter-btn btn-accent px-3 py-1.5 text-xs'
+                    : 'wfilter-btn btn-ghost px-3 py-1.5 text-xs';
+            });
+            renderWishlist();
+        }
+
+        function renderWishlist() {
+            const isGuest = Boolean(guestWishlist);
+            document.getElementById('guestWishlistBanner').classList.toggle('hidden', !isGuest);
+            document.getElementById('wishlistFormPanel').classList.toggle('hidden', isGuest);
+
+            const source = isGuest ? guestWishlist : myWishlist;
+            const filtered = source.filter(w => {
+                if (currentWishFilter === 'dream') return w.priority === 'dream';
+                if (currentWishFilter === 'high') return w.priority === 'high';
+                if (currentWishFilter === 'free') return !w.booked;
+                return true;
+            });
+
+            const prioLabels = {
+                dream: { text: '🔥 Мечта года', cls: 'bg-amber-500/20 text-amber-300' },
+                high: { text: '⭐ Очень хочу', cls: 'bg-sky-500/20 text-sky-300' },
+                nice: { text: '💫 Приятный сюрприз', cls: 'bg-emerald-500/20 text-emerald-300' }
+            };
+
+            const grid = document.getElementById('wishlistGrid');
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="col-span-full surface-card p-8 text-center opacity-65 text-sm">В этой категории пока пусто.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(w => {
+                const p = prioLabels[w.priority] || prioLabels.nice;
+                return `
+                    <div class="surface-card hover-lift p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <span class="text-2xl">${w.emoji}</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${p.cls}">${p.text}</span>
+                                    ${!isGuest ? `<button onclick="deleteWishItem(${w.id})" class="opacity-50 hover:opacity-100 text-xs px-1">✕</button>` : ''}
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-base leading-snug ${w.booked ? 'line-through opacity-65' : ''}">${escapeHtml(w.title)}</h3>
+                            <div class="text-sm font-extrabold mt-1" style="color: var(--accent);">${escapeHtml(w.price)}</div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-current/10">
+                            <button onclick="toggleWishBooked(${w.id})" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold ${w.booked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'btn-ghost'}">
+                                ${w.booked ? '✅ Забронировано' : '🎁 Забронировать'}
+                            </button>
+                            ${w.url ? `<a href="${escapeHtml(w.url)}" target="_blank" rel="noopener" class="btn-accent py-1.5 px-2.5 text-xs">Сайт ↗</a>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function shareWishlist() {
+            const compact = myWishlist.map(w => ({ id: w.id, t: w.title, p: w.price, e: w.emoji, r: w.priority, u: w.url, b: w.booked ? 1 : 0 }));
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+            copyTextSafe(`${window.location.href.split('#')[0]}#wishlist=${encoded}`, 'Ссылка на вишлист скопирована!');
+        }
+
+        function exitGuestWishlist() {
+            guestWishlist = null;
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            renderWishlist();
+        }
+
+        /* =====================================================================
+           7. ШАГ 3: ТАЙНЫЙ САНТА (СВЯЗАН С ЧИСЛОМ ГОСТЕЙ НА ШАГЕ 5)
+           ===================================================================== */
+        let santaParticipants = JSON.parse(localStorage.getItem('ny2027_santa_list') || 'null') || [
+            { id: 1, name: 'Алина', emoji: '🦊', exclude: 'Максим' },
+            { id: 2, name: 'Максим', emoji: '🦌', exclude: 'Алина' },
+            { id: 3, name: 'Данияр', emoji: '🐧', exclude: '' },
+            { id: 4, name: 'София', emoji: '⛄', exclude: '' }
+        ];
+        let santaPairs = JSON.parse(localStorage.getItem('ny2027_santa_pairs') || 'null');
+
+        function saveSantaState() {
+            localStorage.setItem('ny2027_santa_list', JSON.stringify(santaParticipants));
+            localStorage.setItem('ny2027_santa_pairs', JSON.stringify(santaPairs));
+            updateSantaCountUI();
+        }
+
+        function updateSantaCountUI() {
+            const cnt = Math.max(1, santaParticipants.length);
+            const nextEl = document.getElementById('santaNextCount');
+            const syncEl = document.getElementById('santaSyncHint');
+            if (nextEl) nextEl.textContent = cnt;
+            if (syncEl) syncEl.textContent = cnt;
+        }
+
+        function renderSantaParticipants() {
+            updateSantaCountUI();
+            document.getElementById('santaParticipantsList').innerHTML = santaParticipants.map(p => `
+                <div class="sub-box flex items-center justify-between gap-2 px-3 py-2 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span>${p.emoji}</span>
+                        <span class="font-semibold truncate">${escapeHtml(p.name)}</span>
+                        ${p.exclude ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-200 truncate">без: ${escapeHtml(p.exclude)}</span>` : ''}
+                    </div>
+                    <button onclick="removeSantaParticipant(${p.id})" class="opacity-60 hover:opacity-100 px-1.5">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addSantaParticipant() {
+            const nameInp = document.getElementById('santaNameInput');
+            const exclInp = document.getElementById('santaExcludeInput');
+            const emoji = document.getElementById('santaEmoji').value;
+            const name = nameInp.value.trim();
+            const exclude = exclInp.value.trim();
+            if (!name) return showToast('Введите имя участника', '⚠️');
+            if (santaParticipants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                return showToast('Такой участник уже добавлен', '⚠️');
+            }
+            santaParticipants.push({ id: Date.now(), name, emoji, exclude });
+            nameInp.value = '';
+            exclInp.value = '';
+            santaPairs = null;
+            saveSantaState();
+            renderSantaParticipants();
+            renderSantaEnvelopes();
+            SoundEngine.playBell(880);
+        }
+
+        function removeSantaParticipant(id) {
+            santaParticipants = santaParticipants.filter(p => p.id !== id);
+            santaPairs = null;
+            saveSantaState();
+            renderSantaParticipants();
+            renderSantaEnvelopes();
+        }
+
+        function runSantaDraw() {
+            const errBox = document.getElementById('santaErrorBox');
+            errBox.classList.add('hidden');
+            if (santaParticipants.length < 3) {
+                errBox.textContent = 'Нужно минимум 3 участника!';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            let validReceivers = null;
+            for (let attempt = 0; attempt < 2500; attempt++) {
+                const shuffled = [...santaParticipants].sort(() => Math.random() - 0.5);
+                let ok = true;
+                for (let i = 0; i < santaParticipants.length; i++) {
+                    const g = santaParticipants[i];
+                    const r = shuffled[i];
+                    if (g.id === r.id || (g.exclude && r.name.toLowerCase() === g.exclude.toLowerCase())) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok) { validReceivers = shuffled; break; }
+            }
+            if (!validReceivers) {
+                errBox.textContent = 'Невозможно составить пары с такими исключениями. Упростите ограничения.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            const budget = document.getElementById('santaBudget').value || 'Без ограничений';
+            document.getElementById('santaBudgetDisplay').textContent = 'Бюджет: ' + budget;
+            santaPairs = santaParticipants.map((g, idx) => ({
+                giverName: g.name,
+                giverEmoji: g.emoji,
+                receiverName: validReceivers[idx].name,
+                receiverEmoji: validReceivers[idx].emoji,
+                budget,
+                opened: false
+            }));
+            saveSantaState();
+            renderSantaEnvelopes();
+            SoundEngine.playCheck();
+            showToast('Жеребьёвка проведена!', '🎅');
+        }
+
+        function renderSantaEnvelopes() {
+            const grid = document.getElementById('santaEnvelopesGrid');
+            const copyBtn = document.getElementById('copySantaLinksBtn');
+            if (!santaPairs || !santaPairs.length) {
+                copyBtn.classList.add('hidden');
+                grid.innerHTML = '<div class="col-span-full py-12 text-center opacity-60 text-sm">Добавьте минимум 3 участников и нажмите «Провести жеребьёвку».</div>';
+                return;
+            }
+            copyBtn.classList.remove('hidden');
+            grid.innerHTML = santaPairs.map((pair, idx) => `
+                <button onclick="openSantaEnvelope(${idx})" class="sub-box hover-lift p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl">${pair.giverEmoji}</span>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm truncate">${escapeHtml(pair.giverName)}</div>
+                            <div class="text-[11px] opacity-75">${pair.opened ? '✅ Тайна раскрыта' : 'Нажми, чтобы вскрыть'}</div>
+                        </div>
+                    </div>
+                    <div class="wax-seal w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                        ${pair.opened ? '✓' : '27'}
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function openSantaEnvelope(idx) {
+            const pair = santaPairs[idx];
+            pair.opened = true;
+            saveSantaState();
+            renderSantaEnvelopes();
+            document.getElementById('santaModalEmoji').textContent = pair.receiverEmoji;
+            document.getElementById('santaModalGiver').textContent = pair.giverName;
+            document.getElementById('santaModalReceiver').textContent = `${pair.receiverEmoji} ${pair.receiverName}`;
+            document.getElementById('santaModalBudget').textContent = `Бюджет: ${pair.budget}`;
+            const modal = document.getElementById('santaModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            SoundEngine.playCheck();
+        }
+
+        function closeSantaModal() {
+            const modal = document.getElementById('santaModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copySantaLinks() {
+            if (!santaPairs) return;
+            const baseUrl = window.location.href.split('#')[0];
+            const lines = ['🎅 Тайный Санта 2027 — персональные конверты:\n'];
+            santaPairs.forEach(p => {
+                const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ g: p.giverName, r: p.receiverName, e: p.receiverEmoji, b: p.budget }))));
+                lines.push(`• Для ${p.giverName}: ${baseUrl}#santa=${payload}`);
+            });
+            copyTextSafe(lines.join('\n'), 'Персональные ссылки скопированы!');
+        }
+
+        /* =====================================================================
+           8. ШАГ 4: 200+ ИНТЕРАКТИВНЫХ РЕЦЕПТОВ (ХОЛОДИЛЬНИК + МНОЖИТЕЛЬ + ТАЙМЕР)
+           ===================================================================== */
+        let mediaMode = 'recipes';
+        let allRecipesDB = [];
+        let allMoviesDB = [];
+        let filteredMedia = [];
+        let selectedMediaCat = 'Все';
+        let selectedFridgeItems = [];
+        let mediaPage = 1;
+        const ITEMS_PER_PAGE = 16; // Оптимизировано по 16 карточек на страницу
+        let rouletteAngle = 0;
+        let rouletteSpinning = false;
+        let currentWinnerItem = null;
+
+        // Общая корзина плана на 31 декабря (включает ингредиенты для Шага 5!)
+        let eveningPlan = JSON.parse(localStorage.getItem('ny2027_evening_plan') || '[]');
+
+        const FRIDGE_CHIPS = [
+            { key: 'куриц', label: '🍗 Курица' },
+            { key: 'мандарин', label: '🍊 Мандарины' },
+            { key: 'сыр', label: '🧀 Сыр' },
+            { key: 'лосос', label: '🐟 Красная рыба' },
+            { key: 'кревет', label: '🦐 Креветки' },
+            { key: 'картоф', label: '🥔 Картофель' },
+            { key: 'шоколад', label: '🍫 Шоколад' },
+            { key: 'авокадо', label: '🥑 Авокадо' },
+            { key: 'гриб', label: '🍄 Грибы' },
+            { key: 'икр', label: '🥄 Икра' },
+            { key: 'ананас', label: '🍍 Ананас' },
+            { key: 'говяд', label: '🥩 Говядина' }
+        ];
+
+        function saveEveningPlan() {
+            localStorage.setItem('ny2027_evening_plan', JSON.stringify(eveningPlan));
+            renderStep4PlanPreview();
+            renderStep5ImportedPlan();
+        }
+
+        // Генератор 216 уникальных праздничных рецептов по 8 категориям (с числовыми ингредиентами для пересчёта порций)
+        function buildFallback216Recipes() {
+            const groups = [
+                {
+                    cat: 'Салаты',
+                    time: 25,
+                    bases: ['Новогодний салат с курицей', 'Тёплый салат с говядиной', 'Слоёный салат с красной рыбой', 'Салат с креветками и авокадо', 'Салат с уткой и грушей', 'Салат с грибами и сыром', 'Хрустящий салат с индейкой', 'Салат с крабовым мясом', 'Витаминный салат с мандаринами'],
+                    accents: ['и творожным сыром', 'и гранатовыми зёрнами', 'под медово-горчичной заправкой', 'с кедровыми орешками', 'с перепелиным яйцом', 'и хрустящими сухариками']
+                },
+                {
+                    cat: 'Горячее',
+                    time: 55,
+                    bases: ['Запечённая утка', 'Стейк из красной рыбы', 'Медальоны из говядины', 'Куриные рулетики с сыром', 'Запечённый картофель по-деревенски', 'Индейка в глазури', 'Форель с лимоном', 'Кролик в сливочном соусе', 'Свиная корейка'],
+                    accents: ['с мандаринами и розмарином', 'в медово-соевом соусе', 'с запечёнными грибами', 'под сырной корочкой', 'с брусничным соусом', 'с ароматным чесноком и травами']
+                },
+                {
+                    cat: 'Закуски и канапе',
+                    time: 20,
+                    bases: ['Тарталетки с икрой', 'Брускетты с авокадо', 'Рулетики с сыром и чесноком', 'Канапе с креветками', 'Профитроли с муссом из лосося', 'Фаршированные шампиньоны (грибы)', 'Сырные шарики', 'Мини-тартар из говядины', 'Рулетики из ветчины'],
+                    accents: ['и сливочным сыром', 'с ананасом и зеленью', 'на хрустящем багете', 'с красной икрой', 'с вялеными томатами', 'с кунжутом и паприкой']
+                },
+                {
+                    cat: 'Выпечка и десерты',
+                    time: 45,
+                    bases: ['Шоколадный фондан', 'Новогодний чизкейк', 'Медовик с кремом', 'Десерт Павлова', 'Имбирное печенье с шоколадом', 'Трайфл в стакане', 'Тирамису праздничный', 'Шоколадные трюфели', 'Слоёные ёлочки с сыром'],
+                    accents: ['с дольками мандарина', 'с солёной карамелью', 'с белым шоколадом', 'с лесными ягодами', 'с корицей и ванилью', 'с грецким орехом']
+                },
+                {
+                    cat: 'Напитки и пунши',
+                    time: 15,
+                    bases: ['Пряный мандариновый пунш', 'Безалкогольный глинтвейн', 'Горячий шоколад с маршмеллоу', 'Клюквенно-имбирный сбитень', 'Цитрусовый лимонад с розмарином', 'Яблочный сидр со специями'],
+                    accents: ['с корицей и бадьяном', 'с мёдом и мятой', 'с апельсиновой цедрой', 'с кардамоном и гвоздикой']
+                },
+                {
+                    cat: 'Мандариновое меню',
+                    time: 30,
+                    bases: ['Курица в мандариновой глазури', 'Салат с мандаринами и креветками', 'Мандариновый тирамису', 'Утиная грудка с мандаринами', 'Панна-котта с мандариновым желе', 'Брускетта с сыром бри и мандаринами'],
+                    accents: ['и веточкой розмарина', 'с мёдом и имбирём', 'и тёмным шоколадом', 'с хрустящим миндалём']
+                },
+                {
+                    cat: 'Быстро за 15 минут',
+                    time: 15,
+                    bases: ['Быстрые канапе с красной рыбой', 'Салат с креветками и ананасом за 10 минут', 'Горячие бутерброды с сыром и грибами', 'Экспресс-десерт из шоколада и мандаринов', 'Тарталетки с сыром, чесноком и икрой', 'Гуакамоле из авокадо с чипсами'],
+                    accents: ['к приходу гостей', 'на праздничную тарелку', 'с зеленью и лимоном', 'по-домашнему']
+                },
+                {
+                    cat: 'Вегетарианское',
+                    time: 30,
+                    bases: ['Запечённый картофель с грибами и сыром', 'Салат с авокадо, ананасом и мандаринами', 'Брускетты с печёным перцем и сыром', 'Ризотто с лесными грибами', 'Тёплый салат с тыквой и фетой', 'Шоколадно-мандариновый мусс'],
+                    accents: ['с оливковым маслом', 'и пряными травами', 'с кедровым орехом', 'и бальзамическим соусом']
+                }
+            ];
+
+            const list = [];
+            let idx = 1;
+            groups.forEach(g => {
+                g.bases.forEach(b => {
+                    g.accents.forEach(a => {
+                        const title = `${b} ${a}`;
+                        const low = title.toLowerCase();
+                        const structuredIngs = [
+                            { name: b.replace(/^(Новогодний|Тёплый|Слоёный|Хрустящий|Витаминный|Запечённая|Запечённый|Пряный|Безалкогольный|Горячий|Быстрые)\s+/i, ''), amount: 350, unit: 'г' },
+                            { name: a.replace(/^(и|с|под|на|в|к)\s+/i, ''), amount: 120, unit: 'г' },
+                            { name: 'Свежая зелень и специи', amount: 30, unit: 'г' },
+                            { name: 'Оливковое масло / соус', amount: 40, unit: 'мл' }
+                        ];
+                        if (low.includes('сыр')) structuredIngs.push({ name: 'Сыр твёрдый или творожный', amount: 150, unit: 'г' });
+                        if (low.includes('мандарин')) structuredIngs.push({ name: 'Свежие мандарины', amount: 250, unit: 'г' });
+                        if (low.includes('шоколад')) structuredIngs.push({ name: 'Тёмный или молочный шоколад', amount: 150, unit: 'г' });
+
+                        list.push({
+                            id: 'loc_r_' + idx++,
+                            type: 'recipe',
+                            source: 'local',
+                            title,
+                            category: g.cat,
+                            cookMinutes: g.time,
+                            area: 'Праздничная кухня',
+                            poster: '',
+                            structuredIngredients: structuredIngs,
+                            steps: [
+                                `Подготовьте основной ингредиент для блюда «${b}», промойте и нарежьте аккуратными праздничными кусочками.`,
+                                `Соедините с дополнением (${a}), добавьте ароматные специи и заправку.`,
+                                `Доведите до готовности (около ${g.time} мин) и красиво сервируйте к новогоднему столу 2027.`
+                            ]
+                        });
+                    });
+                });
+            });
+            return list;
+        }
+
+        function mapMealCategory(rawCat) {
+            const c = (rawCat || '').toLowerCase();
+            if (c.includes('dessert')) return 'Выпечка и десерты';
+            if (c.includes('starter')) return 'Закуски и канапе';
+            if (c.includes('side') || c.includes('salad')) return 'Салаты';
+            if (c.includes('vegetarian') || c.includes('vegan')) return 'Вегетарианское';
+            if (c.includes('drink') || c.includes('breakfast')) return 'Напитки и пунши';
+            return 'Горячее';
+        }
+
+        async function loadRecipesDatabase() {
+            const badge = document.getElementById('apiSourceBadge');
+            const local216 = buildFallback216Recipes();
+            allRecipesDB = local216;
+            updateRecipesCountLabels();
+            applyMediaFilters();
+
+            try {
+                const apiCats = ['Beef', 'Chicken', 'Seafood', 'Dessert', 'Starter', 'Vegetarian', 'Side', 'Miscellaneous'];
+                const requests = apiCats.map(cat =>
+                    fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${cat}`)
+                        .then(r => r.ok ? r.json() : { meals: [] })
+                        .catch(() => ({ meals: [] }))
+                );
+                const results = await Promise.all(requests);
+                const onlineMeals = [];
+                const seenIds = new Set();
+
+                results.forEach((res, idx) => {
+                    if (!res || !res.meals) return;
+                    const catRu = mapMealCategory(apiCats[idx]);
+                    res.meals.slice(0, 18).forEach(m => {
+                        if (seenIds.has(m.idMeal)) return;
+                        seenIds.add(m.idMeal);
+                        onlineMeals.push({
+                            id: 'meal_' + m.idMeal,
+                            mealId: m.idMeal,
+                            type: 'recipe',
+                            source: 'online',
+                            title: m.strMeal,
+                            category: catRu,
+                            cookMinutes: 35,
+                            area: 'Мировая кухня (TheMealDB)',
+                            poster: m.strMealThumb || '',
+                            structuredIngredients: [
+                                { name: 'Основной ингредиент блюда', amount: 400, unit: 'г' },
+                                { name: 'Соус и специи по рецепту', amount: 120, unit: 'г' }
+                            ],
+                            steps: [
+                                'Нажмите «Загрузить полный рецепт» или готовьте по классической технологии.',
+                                'Подготовьте ингредиенты, обжарьте или запеките до золотистой корочки.',
+                                'Подавайте горячим к праздничному столу.'
+                            ],
+                            detailsLoaded: false
+                        });
+                    });
+                });
+
+                if (onlineMeals.length > 0) {
+                    allRecipesDB = [...onlineMeals, ...local216];
+                    badge.textContent = `🌐 Онлайн (${onlineMeals.length}) + Книга (${local216.length}) = ${allRecipesDB.length}`;
+                } else {
+                    badge.textContent = `📖 Кулинарная книга: ${allRecipesDB.length} рецептов`;
+                }
+            } catch (e) {
+                badge.textContent = `📖 Кулинарная книга: ${allRecipesDB.length} рецептов`;
+            }
+
+            updateRecipesCountLabels();
+            if (mediaMode === 'recipes') applyMediaFilters();
+        }
+
+        function updateRecipesCountLabels() {
+            const cnt = allRecipesDB.length;
+            const b1 = document.getElementById('recipesTotalBadge');
+            const b2 = document.getElementById('recipesTotalTitle');
+            if (b1) b1.textContent = cnt;
+            if (b2) b2.textContent = cnt;
+        }
+
+        const fallbackMovies = [
+            { id: 'm1', type: 'movie', title: 'Один дома (Home Alone)', year: '1990', category: 'Комедии', rating: '8.3', poster: '', desc: 'Классика новогодних каникул: 8-летний Кевин защищает дом от грабителей.' },
+            { id: 'm2', type: 'movie', title: 'Клаус (Klaus)', year: '2019', category: 'Мультфильмы', rating: '8.2', poster: '', desc: 'Трогательная сказка о дружбе почтальона и лесного мастера игрушек.' },
+            { id: 'm3', type: 'movie', title: 'Гарри Поттер и философский камень', year: '2001', category: 'Фэнтези', rating: '8.3', poster: '', desc: 'Зимний Хогвартс, снежные башни и настоящая магия.' },
+            { id: 'm4', type: 'movie', title: 'Отпуск по обмену (The Holiday)', year: '2006', category: 'Романтика', rating: '7.6', poster: '', desc: 'Две девушки меняются домами перед Рождеством и обретают счастье.' },
+            { id: 'm5', type: 'movie', title: 'Полярный экспресс', year: '2004', category: 'Мультфильмы', rating: '7.3', poster: '', desc: 'Волшебное путешествие на поезде к Северному полюсу.' },
+            { id: 'm6', type: 'movie', title: 'Гринч — похититель Рождества', year: '2000', category: 'Комедии', rating: '7.0', poster: '', desc: 'Зелёный ворчун решает украсть праздник у жителей Ктограда.' },
+            { id: 'm7', type: 'movie', title: 'Реальная любовь (Love Actually)', year: '2003', category: 'Романтика', rating: '7.9', poster: '', desc: 'Девять переплетающихся историй любви в предновогоднем Лондоне.' },
+            { id: 'm8', type: 'movie', title: 'Хранители снов', year: '2012', category: 'Мультфильмы', rating: '7.9', poster: '', desc: 'Ледяной Джек и команда волшебников спасают детские мечты.' }
+        ];
+
+        async function loadMoviesDatabase() {
+            allMoviesDB = [...fallbackMovies];
+            try {
+                const queries = ['christmas', 'winter', 'snow'];
+                const resList = await Promise.all(
+                    queries.map(q => fetch(`https://api.tvmaze.com/search/shows?q=${q}`).then(r => r.ok ? r.json() : []).catch(() => []))
+                );
+                const seen = new Set();
+                resList.forEach(arr => {
+                    arr.forEach(entry => {
+                        const s = entry.show;
+                        if (!s || seen.has(s.id)) return;
+                        seen.add(s.id);
+                        allMoviesDB.push({
+                            id: 'tv_' + s.id,
+                            type: 'movie',
+                            title: s.name,
+                            year: s.premiered ? s.premiered.slice(0, 4) : '2026',
+                            category: (s.genres && s.genres[0]) ? s.genres[0] : 'Праздничное кино',
+                            rating: s.rating && s.rating.average ? String(s.rating.average) : '7.8',
+                            poster: s.image ? s.image.medium : '',
+                            desc: s.summary ? s.summary.replace(/<[^>]*>/g, '') : 'Отличный фильм для новогоднего настроения.'
+                        });
+                    });
+                });
+            } catch (e) {}
+        }
+
+        function renderFridgeChips() {
+            const bar = document.getElementById('fridgeChipsBar');
+            const clearBtn = document.getElementById('clearFridgeBtn');
+            clearBtn.classList.toggle('hidden', selectedFridgeItems.length === 0);
+
+            bar.innerHTML = FRIDGE_CHIPS.map(ch => {
+                const active = selectedFridgeItems.includes(ch.key);
+                return `
+                    <button onclick="toggleFridgeChip('${ch.key}')" class="px-2.5 py-1 rounded-full text-xs font-medium transition ${active ? 'btn-accent' : 'btn-ghost'}">
+                        ${ch.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleFridgeChip(key) {
+            const idx = selectedFridgeItems.indexOf(key);
+            if (idx >= 0) selectedFridgeItems.splice(idx, 1);
+            else selectedFridgeItems.push(key);
+            mediaPage = 1;
+            renderFridgeChips();
+            applyMediaFilters();
+            SoundEngine.playTick();
+        }
+
+        function clearFridgeSelection() {
+            selectedFridgeItems = [];
+            mediaPage = 1;
+            renderFridgeChips();
+            applyMediaFilters();
+        }
+
+        function switchMediaMode(mode) {
+            mediaMode = mode;
+            selectedMediaCat = 'Все';
+            mediaPage = 1;
+            const rBtn = document.getElementById('modeRecipesBtn');
+            const mBtn = document.getElementById('modeMoviesBtn');
+            document.getElementById('fridgeFilterBox').classList.toggle('hidden', mode !== 'recipes');
+
+            if (mode === 'recipes') {
+                rBtn.className = 'btn-accent px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5';
+                mBtn.className = 'btn-ghost px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5';
+                document.getElementById('apiSourceBadge').textContent = `🍽️ База: ${allRecipesDB.length} рецептов`;
+            } else {
+                mBtn.className = 'btn-accent px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5';
+                rBtn.className = 'btn-ghost px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5';
+                document.getElementById('apiSourceBadge').textContent = `🎬 Кинозал: ${allMoviesDB.length} фильмов`;
+            }
+            renderMediaCategories();
+            applyMediaFilters();
+        }
+
+        function renderMediaCategories() {
+            const cats = mediaMode === 'recipes'
+                ? ['Все', 'Салаты', 'Горячее', 'Закуски и канапе', 'Выпечка и десерты', 'Напитки и пунши', 'Мандариновое меню', 'Быстро за 15 минут', 'Вегетарианское', 'Онлайн-фото (API)']
+                : ['Все', 'Комедии', 'Мультфильмы', 'Фэнтези', 'Романтика'];
+
+            document.getElementById('mediaCategoryBar').innerHTML = cats.map(c => `
+                <button onclick="selectMediaCategory('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${selectedMediaCat === c ? 'btn-accent' : 'btn-ghost'}">
+                    ${c}
+                </button>
+            `).join('');
+        }
+
+        function selectMediaCategory(cat) {
+            selectedMediaCat = cat;
+            mediaPage = 1;
+            renderMediaCategories();
+            applyMediaFilters();
+        }
+
+        let searchDebounceTimer = null;
+        function debouncedMediaFilter() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                mediaPage = 1;
+                applyMediaFilters();
+            }, 180);
+        }
+
+        function computeFridgeMatch(item) {
+            if (!selectedFridgeItems.length || item.type !== 'recipe') return null;
+            const text = (item.title + ' ' + item.structuredIngredients.map(i => i.name).join(' ')).toLowerCase();
+            let hits = 0;
+            selectedFridgeItems.forEach(k => { if (text.includes(k)) hits++; });
+            if (hits === 0) return 0;
+            return Math.min(100, Math.round((hits / selectedFridgeItems.length) * 100));
+        }
+
+        function applyMediaFilters() {
+            const q = document.getElementById('mediaSearchInput').value.trim().toLowerCase();
+            const source = mediaMode === 'recipes' ? allRecipesDB : allMoviesDB;
+
+            let list = source.filter(item => {
+                if (selectedMediaCat !== 'Все') {
+                    if (selectedMediaCat === 'Онлайн-фото (API)') {
+                        if (item.source !== 'online') return false;
+                    } else if (item.category !== selectedMediaCat) {
+                        return false;
+                    }
+                }
+                if (q) {
+                    const inTitle = item.title.toLowerCase().includes(q);
+                    const inIng = item.structuredIngredients && item.structuredIngredients.some(i => i.name.toLowerCase().includes(q));
+                    const inCat = item.category.toLowerCase().includes(q);
+                    if (!inTitle && !inIng && !inCat) return false;
+                }
+                if (mediaMode === 'recipes' && selectedFridgeItems.length > 0) {
+                    const match = computeFridgeMatch(item);
+                    item._matchPct = match;
+                    return match > 0;
+                }
+                item._matchPct = null;
+                return true;
+            });
+
+            if (mediaMode === 'recipes' && selectedFridgeItems.length > 0) {
+                list.sort((a, b) => (b._matchPct || 0) - (a._matchPct || 0));
+            }
+
+            filteredMedia = list;
+            renderMediaPage();
+            drawRoulette();
+        }
+
+        function renderMediaPage() {
+            const total = filteredMedia.length;
+            const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+            if (mediaPage > totalPages) mediaPage = totalPages;
+
+            const startIdx = (mediaPage - 1) * ITEMS_PER_PAGE;
+            const slice = filteredMedia.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+            document.getElementById('mediaShowingInfo').textContent = `Показано ${slice.length} из ${total}`;
+            document.getElementById('mediaPageInfo').textContent = `Страница ${mediaPage} из ${totalPages}`;
+
+            const grid = document.getElementById('mediaGrid');
+            if (!slice.length) {
+                grid.innerHTML = '<div class="col-span-full surface-card p-8 text-center opacity-65 text-sm">По выбранным фильтрам блюд не найдено. Сбросьте часть продуктов в «Холодильнике».</div>';
+                document.getElementById('mediaPagination').innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = slice.map((item, localIdx) => {
+                const globalIdx = startIdx + localIdx;
+                const isAdded = eveningPlan.some(p => p.id === item.id);
+                const matchBadge = item._matchPct
+                    ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/90 text-white">🧊 ${item._matchPct}% совпадение</span>`
+                    : '';
+
+                return `
+                    <div class="surface-card hover-lift flex flex-col justify-between overflow-hidden">
+                        <div>
+                            <div class="relative h-36 w-full bg-black/30 overflow-hidden">
+                                ${item.poster
+                                    ? `<img src="${item.poster}" loading="lazy" alt="${escapeHtml(item.title)}" onerror="this.style.display='none'" class="w-full h-full object-cover">`
+                                    : `<div class="w-full h-full flex items-center justify-center text-3xl">${item.type === 'recipe' ? '🍽️' : '🎬'}</div>`
+                                }
+                                ${matchBadge}
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/75 text-amber-300">
+                                    ${item.type === 'recipe' ? escapeHtml(item.category) : `⭐ ${item.rating}`}
+                                </span>
+                            </div>
+                            <div class="p-3.5">
+                                <div class="text-[11px] opacity-70 mb-1 truncate">
+                                    ${item.type === 'recipe' ? `⏱️ ${item.cookMinutes} мин • ${item.structuredIngredients.length} ингр.` : `${item.year} • ${escapeHtml(item.category)}`}
+                                </div>
+                                <h4 class="font-bold text-sm line-clamp-2 leading-snug">${escapeHtml(item.title)}</h4>
+                            </div>
+                        </div>
+                        <div class="px-3.5 pb-3.5 flex gap-1.5">
+                            <button onclick="openMediaDetail(${globalIdx})" class="btn-ghost flex-1 py-1.5 text-xs font-semibold">
+                                ${item.type === 'recipe' ? '👨‍🍳 Готовить' : 'О фильме'}
+                            </button>
+                            <button onclick="toggleEveningPlanItem(${globalIdx})" class="${isAdded ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'btn-accent'} px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                ${isAdded ? '✓ В меню' : '➕ В меню'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const pag = document.getElementById('mediaPagination');
+            if (totalPages <= 1) {
+                pag.innerHTML = '';
+                return;
+            }
+            let btns = `<button onclick="changeMediaPage(${mediaPage - 1})" ${mediaPage === 1 ? 'disabled' : ''} class="btn-ghost px-3 py-1.5 text-xs disabled:opacity-40">← Назад</button>`;
+            const startP = Math.max(1, mediaPage - 2);
+            const endP = Math.min(totalPages, mediaPage + 2);
+            for (let p = startP; p <= endP; p++) {
+                btns += `<button onclick="changeMediaPage(${p})" class="${p === mediaPage ? 'btn-accent' : 'btn-ghost'} px-3 py-1.5 text-xs">${p}</button>`;
+            }
+            btns += `<button onclick="changeMediaPage(${mediaPage + 1})" ${mediaPage === totalPages ? 'disabled' : ''} class="btn-ghost px-3 py-1.5 text-xs disabled:opacity-40">Вперёд →</button>`;
+            pag.innerHTML = btns;
+        }
+
+        function changeMediaPage(p) {
+            mediaPage = p;
+            renderMediaPage();
+        }
+
+        /* Интерактивное модальное окно рецепта: множитель порций + пошаговые чекбоксы + кухонный таймер */
+        let activeRecipeObj = null;
+        let activeRecipeGlobalIdx = 0;
+        let currentPortionMult = 1;
+        let kitchenTimerSec = 0;
+        let kitchenTimerInterval = null;
+
+        async function openMediaDetail(globalIdx) {
+            const item = filteredMedia[globalIdx];
+            if (!item) return;
+            activeRecipeObj = item;
+            activeRecipeGlobalIdx = globalIdx;
+            currentPortionMult = 1;
+
+            // Догружаем полные детали из TheMealDB при клике, если это онлайн-рецепт
+            if (item.type === 'recipe' && item.source === 'online' && !item.detailsLoaded && item.mealId) {
+                try {
+                    const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${item.mealId}`);
+                    const data = await res.json();
+                    if (data && data.meals && data.meals[0]) {
+                        const m = data.meals[0];
+                        const parsed = [];
+                        for (let i = 1; i <= 20; i++) {
+                            const ing = m[`strIngredient${i}`];
+                            const meas = m[`strMeasure${i}`];
+                            if (ing && ing.trim()) {
+                                const numMatch = (meas || '').match(/(\d+(?:\.\d+)?)/);
+                                parsed.push({
+                                    name: ing.trim(),
+                                    amount: numMatch ? parseFloat(numMatch[1]) : 100,
+                                    unit: numMatch ? (meas.replace(numMatch[1], '').trim() || 'г') : (meas || 'по вкусу')
+                                });
+                            }
+                        }
+                        if (parsed.length) item.structuredIngredients = parsed;
+                        if (m.strInstructions) {
+                            item.steps = m.strInstructions.split(/\r?\n+/).map(s => s.trim()).filter(s => s.length > 5);
+                        }
+                        item.detailsLoaded = true;
+                    }
+                } catch (e) {}
+            }
+
+            renderMediaDetailModalContent();
+            const modal = document.getElementById('mediaDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function setPortionMultiplier(mult) {
+            currentPortionMult = mult;
+            SoundEngine.playTick();
+            renderMediaDetailModalContent();
+        }
+
+        function startKitchenTimer(minutes) {
+            clearInterval(kitchenTimerInterval);
+            kitchenTimerSec = minutes * 60;
+            updateKitchenTimerDisplay();
+            SoundEngine.playBell(880);
+            kitchenTimerInterval = setInterval(() => {
+                kitchenTimerSec--;
+                updateKitchenTimerDisplay();
+                if (kitchenTimerSec <= 0) {
+                    clearInterval(kitchenTimerInterval);
+                    SoundEngine.playTimerAlarm();
+                    showToast('Кухонный таймер сработал! Блюдо готово!', '⏰');
+                }
+            }, 1000);
+        }
+
+        function stopKitchenTimer() {
+            clearInterval(kitchenTimerInterval);
+            kitchenTimerSec = 0;
+            updateKitchenTimerDisplay();
+        }
+
+        function updateKitchenTimerDisplay() {
+            const el = document.getElementById('kitchenTimerClock');
+            if (!el) return;
+            const m = Math.floor(kitchenTimerSec / 60);
+            const s = kitchenTimerSec % 60;
+            el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function renderMediaDetailModalContent() {
+            const item = activeRecipeObj;
+            if (!item) return;
+
+            document.getElementById('detailModalTitle').textContent = item.title;
+            const body = document.getElementById('detailModalBody');
+
+            if (item.type === 'recipe') {
+                document.getElementById('detailModalMeta').textContent = `${item.category} • ⏱️ ${item.cookMinutes} мин`;
+                const mults = [0.5, 1, 2, 4];
+
+                body.innerHTML = `
+                    ${item.poster ? `<img src="${item.poster}" class="w-full max-h-52 object-cover rounded-xl">` : ''}
+
+                    <!-- Переключатель порций -->
+                    <div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold">⚖️ Множитель порций:</span>
+                        <div class="flex gap-1.5">
+                            ${mults.map(m => `
+                                <button onclick="setPortionMultiplier(${m})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${currentPortionMult === m ? 'btn-accent' : 'btn-ghost'}">
+                                    ×${m}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Список ингредиентов с автопересчётом -->
+                    <div>
+                        <h4 class="font-bold mb-1.5 text-xs uppercase tracking-wider" style="color: var(--accent);">Ингредиенты (на ×${currentPortionMult}):</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            ${item.structuredIngredients.map(ing => {
+                                const scaled = Math.round(ing.amount * currentPortionMult * 10) / 10;
+                                return `<li class="sub-box px-2.5 py-1.5 flex justify-between gap-2">
+                                    <span>• ${escapeHtml(ing.name)}</span>
+                                    <span class="font-bold" style="color: var(--accent);">${scaled} ${escapeHtml(ing.unit)}</span>
+                                </li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Встроенный кухонный таймер -->
+                    <div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">⏰</span>
+                            <div>
+                                <div class="text-xs font-bold">Кухонный таймер</div>
+                                <div id="kitchenTimerClock" class="text-base font-extrabold tabular-nums" style="color: var(--accent);">00:00</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="startKitchenTimer(5)" class="btn-ghost px-2.5 py-1 text-xs">5 мин</button>
+                            <button onclick="startKitchenTimer(15)" class="btn-ghost px-2.5 py-1 text-xs">15 мин</button>
+                            <button onclick="startKitchenTimer(${item.cookMinutes})" class="btn-accent px-2.5 py-1 text-xs">${item.cookMinutes} мин</button>
+                            <button onclick="stopKitchenTimer()" class="btn-ghost px-2 py-1 text-xs">Стоп</button>
+                        </div>
+                    </div>
+
+                    <!-- Интерактивные шаги готовки -->
+                    <div>
+                        <h4 class="font-bold mb-1.5 text-xs uppercase tracking-wider" style="color: var(--accent);">Пошаговый режим готовки (отмечай этапы):</h4>
+                        <div class="space-y-1.5">
+                            ${item.steps.map((st, idx) => `
+                                <label class="sub-box p-2.5 flex items-start gap-2.5 text-xs sm:text-sm cursor-pointer">
+                                    <input type="checkbox" onchange="SoundEngine.playCheck()" class="mt-0.5 w-4 h-4 accent-amber-400">
+                                    <span><b>Шаг ${idx + 1}:</b> ${escapeHtml(st)}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button onclick="toggleEveningPlanItem(${activeRecipeGlobalIdx}); closeMediaDetailModal();" class="btn-accent w-full py-2.5 text-sm">
+                        ➕ Добавить блюдо и ингредиенты в план 31.12 (Шаг 5)
+                    </button>
+                `;
+                updateKitchenTimerDisplay();
+            } else {
+                document.getElementById('detailModalMeta').textContent = `${item.year} • ⭐ ${item.rating} • ${item.category}`;
+                body.innerHTML = `
+                    ${item.poster ? `<img src="${item.poster}" class="w-full max-h-60 object-cover rounded-xl">` : ''}
+                    <p class="leading-relaxed opacity-90">${escapeHtml(item.desc)}</p>
+                    <button onclick="toggleEveningPlanItem(${activeRecipeGlobalIdx}); closeMediaDetailModal();" class="btn-accent w-full py-2.5 text-sm">
+                        ➕ Добавить фильм в план вечера (Шаг 5)
+                    </button>
+                `;
+            }
+        }
+
+        function closeMediaDetailModal() {
+            const modal = document.getElementById('mediaDetailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleEveningPlanItem(globalIdx) {
+            const item = filteredMedia[globalIdx];
+            if (!item) return;
+            const existsIdx = eveningPlan.findIndex(p => p.id === item.id);
+            if (existsIdx >= 0) {
+                eveningPlan.splice(existsIdx, 1);
+                showToast('Убрано из плана вечера', '🗑️');
+            } else {
+                eveningPlan.push({
+                    id: item.id,
+                    type: item.type,
+                    title: item.title,
+                    category: item.category,
+                    ingredients: item.structuredIngredients ? item.structuredIngredients.map(i => `${i.name} (${i.amount} ${i.unit})`) : []
+                });
+                SoundEngine.playCheck();
+                showToast('Добавлено в меню и список покупок (Шаг 5)!', '🧺');
+            }
+            saveEveningPlan();
+            renderMediaPage();
+        }
+
+        function removeEveningPlanById(id) {
+            eveningPlan = eveningPlan.filter(p => p.id !== id);
+            saveEveningPlan();
+            renderMediaPage();
+        }
+
+        function renderStep4PlanPreview() {
+            const list = document.getElementById('step4PlanPreview');
+            document.getElementById('selectedPlanCount').textContent = eveningPlan.length;
+            if (!eveningPlan.length) {
+                list.innerHTML = '<div class="text-xs opacity-55 py-6 text-center">Нажимай «➕ В меню» на карточках или крути рулетку!</div>';
+                return;
+            }
+            list.innerHTML = eveningPlan.map(p => `
+                <div class="sub-box flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                    <span class="truncate font-medium">${p.type === 'recipe' ? '🍽️' : '🎬'} ${escapeHtml(p.title)}</span>
+                    <button onclick="removeEveningPlanById('${p.id}')" class="opacity-60 hover:opacity-100 px-1">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function drawRoulette() {
+            const canvas = document.getElementById('rouletteCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const items = filteredMedia.slice(0, 8);
+            const cx = 100, cy = 100, r = 94;
+            ctx.clearRect(0, 0, 200, 200);
+            if (!items.length) return;
+
+            const arc = (Math.PI * 2) / items.length;
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6', '#eab308'];
+
+            items.forEach((item, i) => {
+                const start = rouletteAngle + i * arc;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, start, start + arc);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                const label = item.title.length > 12 ? item.title.slice(0, 11) + '…' : item.title;
+                ctx.fillText(label, r - 10, 3);
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+        }
+
+        function spinRoulette() {
+            if (rouletteSpinning || !filteredMedia.length) return;
+            rouletteSpinning = true;
+            const items = filteredMedia.slice(0, 8);
+            const arc = (Math.PI * 2) / items.length;
+            let vel = 0.36 + Math.random() * 0.2;
+            let lastSector = -1;
+
+            function tickSpin() {
+                rouletteAngle += vel;
+                vel *= 0.978;
+                drawRoulette();
+
+                const pointerAngle = ((-Math.PI / 2 - rouletteAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                const sectorIdx = Math.floor(pointerAngle / arc) % items.length;
+                if (sectorIdx !== lastSector) {
+                    lastSector = sectorIdx;
+                    SoundEngine.playTick();
+                }
+
+                if (vel > 0.003) {
+                    requestAnimationFrame(tickSpin);
+                } else {
+                    rouletteSpinning = false;
+                    currentWinnerItem = { item: items[sectorIdx], globalIdx: sectorIdx };
+                    SoundEngine.playCheck();
+                    document.getElementById('winnerContent').innerHTML = `
+                        <div class="font-bold text-sm sm:text-base" style="color: var(--accent);">
+                            ${items[sectorIdx].type === 'recipe' ? '🍽️' : '🎬'} ${escapeHtml(items[sectorIdx].title)}
+                        </div>
+                        <div class="text-xs opacity-75 mt-0.5">${escapeHtml(items[sectorIdx].category)}</div>
+                    `;
+                    document.getElementById('winnerActions').classList.remove('hidden');
+                }
+            }
+            requestAnimationFrame(tickSpin);
+        }
+
+        function addWinnerToMenu() {
+            if (!currentWinnerItem) return;
+            toggleEveningPlanItem(currentWinnerItem.globalIdx);
+        }
+
+        function openWinnerDetail() {
+            if (!currentWinnerItem) return;
+            openMediaDetail(currentWinnerItem.globalIdx);
+        }
+
+        /* =====================================================================
+           9. ШАГ 5: ФИНАЛЬНЫЙ ЧЕК-ЛИСТ, КАЛЬКУЛЯТОР СТОЛА И СВОДКА
+           ===================================================================== */
+        let checklistItems = JSON.parse(localStorage.getItem('ny2027_checklist') || 'null') || [
+            { id: 1, cat: 'gifts', text: 'Купить и упаковать подарки из вишлиста и для Тайного Санты', done: false },
+            { id: 2, cat: 'decor', text: 'Украсить дом гирляндами и нарядить ёлку', done: true },
+            { id: 3, cat: 'tasks', text: 'Закупить продукты по списку из калькулятора стола', done: false },
+            { id: 4, cat: 'tasks', text: 'Подготовить плейлист и зарядить фотоаппарат/телефон', done: false }
+        ];
+        let userManuallyChangedGuests = false;
+
+        function saveChecklist() {
+            localStorage.setItem('ny2027_checklist', JSON.stringify(checklistItems));
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            const cats = [
+                { key: 'gifts', title: '🎁 Подарки' },
+                { key: 'decor', title: '✨ Декор и уют' },
+                { key: 'tasks', title: '🗓️ Дела до 31.12' }
+            ];
+
+            container.innerHTML = cats.map(c => {
+                const items = checklistItems.filter(i => i.cat === c.key);
+                return `
+                    <div class="space-y-1.5">
+                        <div class="text-xs font-bold uppercase tracking-wider opacity-75">${c.title}</div>
+                        ${items.map(item => `
+                            <div class="sub-box flex items-center justify-between gap-2 px-3 py-2 text-xs sm:text-sm">
+                                <label class="flex items-center gap-2.5 flex-1 cursor-pointer select-none">
+                                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${item.id})" class="w-4 h-4 accent-amber-400 cursor-pointer">
+                                    <span class="${item.done ? 'line-through opacity-50' : ''}">${escapeHtml(item.text)}</span>
+                                </label>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="moveChecklistItem(${item.id}, -1)" class="opacity-60 hover:opacity-100 px-1 text-xs" title="Выше">↑</button>
+                                    <button onclick="moveChecklistItem(${item.id}, 1)" class="opacity-60 hover:opacity-100 px-1 text-xs" title="Ниже">↓</button>
+                                    <button onclick="deleteChecklistItem(${item.id})" class="opacity-60 hover:opacity-100 px-1 text-xs">✕</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+
+            updateReadinessProgress();
+        }
+
+        function getReadinessPercent() {
+            if (!checklistItems.length) return 0;
+            const done = checklistItems.filter(i => i.done).length;
+            return Math.round((done / checklistItems.length) * 100);
+        }
+
+        function updateReadinessProgress() {
+            const total = checklistItems.length;
+            const done = checklistItems.filter(i => i.done).length;
+            const pct = getReadinessPercent();
+            document.getElementById('readinessBadge').textContent = `${pct}%`;
+            document.getElementById('readinessCounter').textContent = `${done} / ${total}`;
+            document.getElementById('readinessBar').style.width = `${pct}%`;
+
+            let status = 'Начинаем подготовку 🎄';
+            if (pct >= 100) status = 'Всё выполнено на 100%! Праздник готов 🥂';
+            else if (pct >= 60) status = 'Отличный темп — почти всё готово ✨';
+            document.getElementById('readinessStatusText').textContent = status;
+        }
+
+        function toggleChecklistItem(id) {
+            const item = checklistItems.find(i => i.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            saveChecklist();
+            renderChecklist();
+            if (item.done) SoundEngine.playCheck();
+        }
+
+        function moveChecklistItem(id, dir) {
+            const idx = checklistItems.findIndex(i => i.id === id);
+            const newIdx = idx + dir;
+            if (idx < 0 || newIdx < 0 || newIdx >= checklistItems.length) return;
+            const [moved] = checklistItems.splice(idx, 1);
+            checklistItems.splice(newIdx, 0, moved);
+            saveChecklist();
+            renderChecklist();
+        }
+
+        function addChecklistItem() {
+            const cat = document.getElementById('newTaskCat').value;
+            const inp = document.getElementById('newTaskText');
+            const text = inp.value.trim();
+            if (!text) return;
+            checklistItems.push({ id: Date.now(), cat, text, done: false });
+            inp.value = '';
+            saveChecklist();
+            renderChecklist();
+            SoundEngine.playBell(987.77);
+        }
+
+        function deleteChecklistItem(id) {
+            checklistItems = checklistItems.filter(i => i.id !== id);
+            saveChecklist();
+            renderChecklist();
+        }
+
+        // Калькулятор стола (связан с числом участников Тайного Санты и рецептами из Шага 4)
+        let feastMode = 'classic';
+        const baseProducts = [
+            { name: 'Мандарины', icon: '🍊', light: 250, classic: 400, unit: 'г' },
+            { name: 'Салаты и закуски', icon: '🥗', light: 200, classic: 350, unit: 'г' },
+            { name: 'Горячее блюдо', icon: '🍗', light: 150, classic: 300, unit: 'г' },
+            { name: 'Напитки / Игристое', icon: '🥂', light: 450, classic: 750, unit: 'мл' },
+            { name: 'Десерт / Торт', icon: '🍰', light: 100, classic: 160, unit: 'г' },
+            { name: 'Сыр и нарезки', icon: '🧀', light: 120, classic: 200, unit: 'г' }
+        ];
+
+        function applyAutoGuestsIfNeeded() {
+            updateSantaCountUI();
+            if (!userManuallyChangedGuests) {
+                const slider = document.getElementById('guestSlider');
+                if (slider) slider.value = Math.min(30, Math.max(1, santaParticipants.length));
+            }
+        }
+
+        function syncGuestsFromSanta() {
+            userManuallyChangedGuests = false;
+            applyAutoGuestsIfNeeded();
+            updateTableCalc();
+            showToast(`Подставлено ${santaParticipants.length} гостей из Тайного Санты`, '🎅');
+        }
+
+        function manualGuestChange() {
+            userManuallyChangedGuests = true;
+            updateTableCalc();
+        }
+
+        function setFeastMode(mode) {
+            feastMode = mode;
+            const lBtn = document.getElementById('feastLightBtn');
+            const cBtn = document.getElementById('feastClassicBtn');
+            if (mode === 'light') {
+                lBtn.style.background = 'var(--accent)';
+                lBtn.style.color = 'var(--accent-text)';
+                cBtn.style.background = 'transparent';
+                cBtn.style.color = 'inherit';
+            } else {
+                cBtn.style.background = 'var(--accent)';
+                cBtn.style.color = 'var(--accent-text)';
+                lBtn.style.background = 'transparent';
+                lBtn.style.color = 'inherit';
+            }
+            updateTableCalc();
+        }
+
+        function formatAmount(val, unit) {
+            if (unit === 'г' && val >= 1000) return `${(val / 1000).toFixed(1)} кг`;
+            if (unit === 'мл' && val >= 1000) return `${(val / 1000).toFixed(1)} л`;
+            return `${val} ${unit}`;
+        }
+
+        function updateTableCalc() {
+            const guests = parseInt(document.getElementById('guestSlider').value, 10);
+            document.getElementById('guestCountVal').textContent = guests;
+
+            document.getElementById('calcResultsGrid').innerHTML = baseProducts.map(d => `
+                <div class="sub-box p-2.5">
+                    <div class="text-base">${d.icon}</div>
+                    <div class="text-[11px] opacity-75 truncate">${d.name}</div>
+                    <div class="text-sm font-extrabold mt-0.5" style="color: var(--accent);">${formatAmount(guests * d[feastMode], d.unit)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderStep5ImportedPlan() {
+            const box = document.getElementById('step5ImportedPlan');
+            if (!eveningPlan.length) {
+                box.innerHTML = '<div class="opacity-60">Вы пока не выбрали блюда или фильмы на Шаге 4.</div>';
+                return;
+            }
+            box.innerHTML = eveningPlan.map(p => `
+                <div class="py-1.5 border-b border-current/10 last:border-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="truncate font-semibold">${p.type === 'recipe' ? '🍽️' : '🎬'} ${escapeHtml(p.title)}</span>
+                        <button onclick="removeEveningPlanById('${p.id}')" class="opacity-60 hover:opacity-100">✕</button>
+                    </div>
+                    ${p.ingredients && p.ingredients.length ? `<div class="text-[11px] opacity-70 mt-0.5">Ингредиенты: ${escapeHtml(p.ingredients.join(', '))}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderFinalSummary() {
+            const dishesCount = eveningPlan.filter(p => p.type === 'recipe').length;
+            const moviesCount = eveningPlan.filter(p => p.type === 'movie').length;
+            const santaStatus = santaPairs ? `${santaPairs.length} чел. готовы` : `${santaParticipants.length} чел.`;
+            const readiness = getReadinessPercent();
+
+            document.getElementById('finalSummaryGrid').innerHTML = `
+                <div class="sub-box p-3">
+                    <div class="text-xs opacity-70">🎁 Вишлист 2027</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5" style="color: var(--accent);">${myWishlist.length} подарков</div>
+                </div>
+                <div class="sub-box p-3">
+                    <div class="text-xs opacity-70">🎅 Тайный Санта</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5" style="color: var(--accent);">${santaStatus}</div>
+                </div>
+                <div class="sub-box p-3">
+                    <div class="text-xs opacity-70">🍽️ Меню и Кино</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5" style="color: var(--accent);">${dishesCount} блюд • ${moviesCount} кино</div>
+                </div>
+                <div class="sub-box p-3">
+                    <div class="text-xs opacity-70">📋 Чек-лист</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5" style="color: var(--accent);">${readiness}% готово</div>
+                </div>
+            `;
+        }
+
+        function copyShoppingList() {
+            const guests = parseInt(document.getElementById('guestSlider').value, 10);
+            const lines = [`🎄 Новогодний список покупок и план на 31.12 (${guests} гостей):\n`];
+            baseProducts.forEach(d => {
+                lines.push(`${d.icon} ${d.name} — ${formatAmount(guests * d[feastMode], d.unit)}`);
+            });
+            if (eveningPlan.length) {
+                lines.push('\n📌 Выбранное меню и кино на вечер (Шаг 4):');
+                eveningPlan.forEach(p => {
+                    lines.push(`${p.type === 'recipe' ? '🍽️' : '🎬'} ${p.title}`);
+                    if (p.ingredients && p.ingredients.length) {
+                        lines.push(`   • Купить: ${p.ingredients.join(', ')}`);
+                    }
+                });
+            }
+            copyTextSafe(lines.join('\n'), 'Весь список покупок и план вечера скопированы!');
+        }
+
+        const holidayToasts = [
+            'Пусть в 2027 году каждый начатый проект приносит радость, а рядом всегда будут свои люди!',
+            'За то, чтобы в новом году смелые мечты превращались в чёткие планы и яркие победы!',
+            'Пусть 2027-й будет полон тёплых встреч, крепкого здоровья и неожиданных приятных сюрпризов!',
+            'За лёгкость на душе, уют в доме и вдохновение, которое не заканчивается круглый год!'
+        ];
+
+        function generateHolidayToast() {
+            const box = document.getElementById('toastCardBox');
+            const t = holidayToasts[Math.floor(Math.random() * holidayToasts.length)];
+            box.textContent = `🥂 «${t}»`;
+            box.classList.remove('hidden');
+            SoundEngine.playBell(1174.66);
+        }
+
+        /* =====================================================================
+           10. ВХОДЯЩИЕ HASH-ССЫЛКИ И ИНИЦИАЛИЗАЦИЯ
+           ===================================================================== */
+        function checkIncomingHash() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#wishlist=')) {
+                try {
+                    const parsed = JSON.parse(decodeURIComponent(escape(atob(hash.slice('#wishlist='.length)))));
+                    guestWishlist = parsed.map(x => ({
+                        id: x.id, title: x.t, price: x.p, emoji: x.e, priority: x.r, url: x.u, booked: Boolean(x.b)
+                    }));
+                    goToStep(2);
+                } catch (e) {}
+            } else if (hash.startsWith('#santa=')) {
+                try {
+                    const p = JSON.parse(decodeURIComponent(escape(atob(hash.slice('#santa='.length)))));
+                    goToStep(3);
+                    document.getElementById('santaModalEmoji').textContent = p.e || '🎁';
+                    document.getElementById('santaModalGiver').textContent = p.g;
+                    document.getElementById('santaModalReceiver').textContent = `${p.e || '🎁'} ${p.r}`;
+                    document.getElementById('santaModalBudget').textContent = `Бюджет: ${p.b}`;
+                    const modal = document.getElementById('santaModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                } catch (e) {}
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            resizeFxCanvas();
+            initCssGarland();
+        });
+
+        window.onload = function () {
+            setTheme(localStorage.getItem('ny2027_theme') || 'night');
+            applyPerfMode();
+            resizeFxCanvas();
+            initCssGarland();
+
+            // Шаг 1
+            updateCountdown();
+            setInterval(updateCountdown, 500);
+
+            // Шаг 2
+            renderWishlist();
+
+            // Шаг 3
+            renderSantaParticipants();
+            renderSantaEnvelopes();
+
+            // Шаг 4 (216+ рецептов + Холодильник + фильмы)
+            renderFridgeChips();
+            renderStep4PlanPreview();
+            renderMediaCategories();
+            loadRecipesDatabase();
+            loadMoviesDatabase();
+
+            // Шаг 5
+            renderChecklist();
+            applyAutoGuestsIfNeeded();
+            setFeastMode('classic');
+            renderStep5ImportedPlan();
+
+            goToStep(currentStep);
+            checkIncomingHash();
+
+            requestAnimationFrame(renderFxLoop);
+        };
+    </script>
+</body>
+</html>
